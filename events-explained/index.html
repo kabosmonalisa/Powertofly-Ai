@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our events, explained — PowerToFly AI</title>
+<meta property="og:title"       content="Our events, explained — PowerToFly AI">
+<meta property="og:description" content="Summits, virtual job fairs, Meet with Companies and Chat & Learns: what each PowerToFly event is, who it's for, and how to take part.">
+<meta property="og:image"       content="https://kabosmonalisa.github.io/Powertofly-Ai/og-image.png">
+<meta property="og:type"        content="website">
+<!--
+  PROPOSAL — "Our events, explained" landing page (request from Krisi, via Mara, 2026-12-03).
+  Built only from the PTF design system (../ds/ptf.css + ../ds/ptf.js), no component CSS on the page.
+  Components used, top to bottom:
+    .section-hero.hero-glow + .section-head + .cta-actions   — hero
+    .logo-strip                                              — companies we've run events with
+    .section-statband                                        — proof numbers
+    .experts-list > .expert-row (.sc-left / .sc-right + .sc-photo + .sc-person-card) — the four event types, then employers
+    .section-how / .how-inner / .steps                       — how to take part (talent)
+    .testimonials > .t-card                                  — employer proof (existing quotes from /employers)
+    .faq-list                                                — FAQ
+    .section-cta + .cta-actions (.btn-cta + .btn-ghost-dark) — closer
+  Copy marked "COPY: confirm" needs a check before it ships.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ds/ptf.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ptf-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5BCFFF"/><stop offset="50%" stop-color="#4FE8A9"/><stop offset="100%" stop-color="#D5FF66"/></linearGradient></defs></svg>
+
+<div data-ptf-nav data-active="events"></div>
+
+<main>
+
+<!-- 01. HERO — shared .section-hero + .hero-glow wash -->
+<section class="section-hero hero-glow">
+  <div class="section-narrow">
+    <div class="section-head">
+      <span class="eyebrow">PowerToFly events</span>
+      <h1 class="display">Four ways to meet the people <em class="italic-plain">shaping what's next.</em></h1>
+      <p>Since 2014 we've brought professionals and the companies hiring them into the same room, mostly online and always free to attend. Here's what each event is, who it's for, and how to take part.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary" href="https://powertofly.com/browse-events" target="_blank" rel="noopener">Browse upcoming events →</a>
+      <a class="btn" href="#employers">Host or sponsor an event</a>
+    </div>
+  </div>
+</section>
+
+<!-- 01b. Logo strip — companies that have hosted or sponsored PTF events -->
+<div class="logo-strip"><div class="logo-strip-track" id="evLogos"></div></div>
+
+<!-- 03. THE BIG MOMENTS — Summits + Virtual job fairs -->
+<section class="section" id="types">
+  <div class="experts-inner">
+    <div class="section-head">
+      <h2>The big moments</h2>
+      <p>Our flagship events. Thousands of people, dozens of companies, one shared theme.</p>
+    </div>
+    <div class="experts-list">
+
+      <div class="expert-row">
+        <div class="sc-left">
+          <span class="sc-tag">Summit</span>
+          <h3>Two days of keynotes, panels and real talk about careers</h3>
+          <p class="sc-body">Each summit is built around a community or a theme, from Amplifying Black Excellence to AI &amp; emerging tech. Leaders share what they've learned, you ask questions live, and the final day ends with a virtual job fair. Join for one day or both. Every session is recorded.</p>
+          <div class="sc-titles">
+            <span class="sc-title-chip">Virtual</span>
+            <span class="sc-title-chip">Free</span>
+            <span class="sc-title-chip">2 days</span>
+            <span class="sc-title-chip">Recorded</span>
+          </div>
+          <a href="https://powertofly.com/events/summit/" class="sc-more" target="_blank" rel="noopener">See the next summit →</a>
+        </div>
+        <div class="sc-right">
+          <img class="sc-photo" src="photos/summit-ai.jpg" alt="Two professionals working at glowing screens">
+          <div class="sc-person-card">
+            <div class="sc-person-name">Amplifying Black Excellence</div>
+            <div class="sc-person-role">Next up · Feb 3–4, 2027</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="expert-row">
+        <div class="sc-left">
+          <span class="sc-tag">Virtual job fair</span>
+          <h3>Meet the companies hiring, then apply while they still remember you</h3>
+          <p class="sc-body">It runs like an in-person job fair, just online. Companies present their teams and open roles in live sessions, you drop into the ones you care about, and we share your PowerToFly profile with their recruiters afterward.</p>
+          <div class="sc-titles">
+            <span class="sc-title-chip">Virtual</span>
+            <span class="sc-title-chip">Free</span>
+            <span class="sc-title-chip">Live sessions</span>
+            <span class="sc-title-chip">Open roles</span>
+          </div>
+          <a href="https://powertofly.com/browse-events" class="sc-more" target="_blank" rel="noopener">Find a job fair →</a>
+        </div>
+        <div class="sc-right">
+          <img class="sc-photo" src="../photos/11.black-lady-laptop-christina-wocintechchat-com-m-7RRj4wDX7LE-unsplash.jpg" alt="A professional working on her laptop">
+          <div class="sc-person-card">
+            <div class="sc-person-name">Companies hiring</div>
+            <div class="sc-person-role">Moody's, Morgan Stanley, Shure and more</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 04. THE SMALLER ROOMS — Meet with companies + Chat & Learn -->
+<section class="section">
+  <div class="experts-inner">
+    <div class="section-head">
+      <h2>The smaller rooms</h2>
+      <p>Closer conversations, with one company or one expert at a time.</p>
+    </div>
+    <div class="experts-list">
+
+      <div class="expert-row">
+        <div class="sc-left">
+          <span class="sc-tag">Meet with companies</span>
+          <h3>An evening with one company's team (yes, sometimes offline!)</h3>
+          <p class="sc-body">A company opens its doors, online or in person, to talk culture, walk through real projects and introduce its hiring managers. Many are invite-only and built for a specific profile, so you request an invite and we match you.</p>
+          <div class="sc-titles">
+            <span class="sc-title-chip">Virtual or in person</span>
+            <span class="sc-title-chip">Invite-only</span>
+            <span class="sc-title-chip">90 minutes</span>
+          </div>
+          <a href="https://powertofly.com/browse-events" class="sc-more" target="_blank" rel="noopener">Request an invite →</a>
+        </div>
+        <div class="sc-right">
+          <img class="sc-photo" src="photos/meet-companies.jpg" alt="A small team gathered around a laptop in a bright office">
+          <div class="sc-person-card">
+            <div class="sc-person-name">Hosted by Expedia Group</div>
+            <div class="sc-person-role">Aug 20, 2026 · In person</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="expert-row">
+        <div class="sc-left">
+          <span class="sc-tag">Chat &amp; learn</span>
+          <h3>Under an hour with an expert who's done the thing you want to do</h3>
+          <p class="sc-body">Short, practical sessions on job search, leadership, AI and building a career on your terms. Bring your questions. Can't make it live? Register anyway and catch the recording.</p>
+          <div class="sc-titles">
+            <span class="sc-title-chip">Virtual</span>
+            <span class="sc-title-chip">Free</span>
+            <span class="sc-title-chip">40–60 minutes</span>
+          </div>
+          <a href="https://powertofly.com/events/?filter=chatnlearn" class="sc-more" target="_blank" rel="noopener">See Chat &amp; Learns →</a>
+        </div>
+        <div class="sc-right">
+          <img class="sc-photo" src="photos/chat-learn-call.jpg" alt="A professional joining a live video session with a panel of speakers">
+          <div class="sc-person-card">
+            <div class="sc-person-name">Your Tech Career, Your Way</div>
+            <div class="sc-person-role">With Skillcrush · Dec 17, 2026</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 05. HOW TO TAKE PART — shared how-it-works -->
+<section class="section-how" id="how">
+  <div class="how-outer">
+    <div class="section-head">
+      <h2>How to take part</h2>
+      <p>Every event works the same way, whichever one you pick.</p>
+    </div>
+    <div class="how-inner">
+      <div class="how-portrait-card" style="background-image:url('../photos/how_it_works.png')">
+        <img src="../PowerToFly-Icon.svg" alt="" class="how-portrait-icon" aria-hidden="true">
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><div class="step-content"><h4>Pick an event</h4><p>Browse what's coming up and filter by type, from summits to Chat &amp; Learns.</p></div></div>
+        <div class="step"><div class="step-num">02</div><div class="step-content"><h4>Save your spot</h4><p>Register for free with your PowerToFly account. For invite-only events, request an invite.</p></div></div>
+        <div class="step"><div class="step-num">03</div><div class="step-content"><h4>Show up live</h4><p>Join from your laptop or phone, ask questions in the chat, and meet the people behind the roles.</p></div></div>
+        <div class="step"><div class="step-num">04</div><div class="step-content"><h4>Keep the momentum</h4><p>Watch the recordings, apply to the roles you liked, and follow up with the connections you made.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAT BAND — moved down from under the logo strip (Lizu, 2026-12-04): logos stay up top, proof numbers sit before the employer pitch -->
+<section class="section-statband">
+  <div class="statband-inner">
+    <div class="statband-item"><div class="statband-icon"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5z"/></svg></div><div class="statband-text"><span class="statband-num">2,000+</span><span class="statband-lbl">Events hosted</span></div></div>
+    <div class="statband-item"><div class="statband-icon"><svg viewBox="0 0 24 24"><path d="M16.5 13c-1.2 0-3.07.34-4.5 1-1.43-.67-3.3-1-4.5-1C5.33 13 1 14.08 1 16.25V19h22v-2.75c0-2.170-4.33-3.25-6.5-3.25zm-4 4.5h-10v-1.25c0-.54 2.56-1.75 5-1.75s5 1.21 5 1.75v1.25zm9 0H14v-1.25c0-.46-.2-.86-.52-1.22.88-.3 1.96-.53 3.02-.53 2.44 0 5 1.21 5 1.75v1.25zM7.5 12c1.93 0 3.5-1.57 3.5-3.5S9.43 5 7.5 5 4 6.57 4 8.5 5.57 12 7.5 12zm0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 5.5c1.93 0 3.5-1.57 3.5-3.5S18.43 5 16.5 5 13 6.57 13 8.5s1.57 3.5 3.5 3.5zm0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/></svg></div><div class="statband-text"><span class="statband-num">1.1M+</span><span class="statband-lbl">Professionals</span></div></div>
+    <div class="statband-item"><div class="statband-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div><div class="statband-text"><span class="statband-num">190</span><span class="statband-lbl">Countries</span></div></div>
+    <div class="statband-item"><div class="statband-icon"><svg viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.550l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.990 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div><div class="statband-text"><span class="statband-num">75%+</span><span class="statband-lbl">Women &amp; BIPOC</span></div></div>
+  </div>
+</section>
+<!-- COPY: confirm — stats are the ones live on powertofly.com/employers today (2,000+ events, 1.1M+, 190, 75%+); ptf-main-v5 CLAUDE.md lists different community numbers -->
+
+<!-- 06. FOR EMPLOYERS — attend + sponsor + host (Mara + Rob, group DM 2026-12-03/04) -->
+<section class="section" id="employers">
+  <div class="experts-inner">
+    <div class="section-head">
+      <h2>Put your team in front of the right people</h2>
+      <p>Companies join our events to hire, to build their brand, and to be seen as a place people want to work.</p>
+    </div>
+    <div class="experts-list">
+
+      <div class="expert-row">
+        <div class="sc-left">
+          <span class="sc-tag">Sponsor</span>
+          <h3>Sponsor a PowerToFly virtual summit</h3>
+          <p class="sc-body">Get in front of an audience of thousands. Your leaders take the stage, your open roles get their own session at the job fair, and your brand sits beside the theme your future hires care about.</p>
+          <div class="sc-titles">
+            <span class="sc-title-chip">Brand awareness</span>
+            <span class="sc-title-chip">Speaking slot</span>
+            <span class="sc-title-chip">Job fair session</span>
+          </div>
+          <a href="https://powertofly.com/employers/become-sponsor/" class="sc-more" target="_blank" rel="noopener">Become a sponsor →</a>
+        </div>
+        <div class="sc-right">
+          <img class="sc-photo" src="../photos/pexels-1181471-two-women-coding.jpg" alt="Two engineers working together at a computer">
+        </div>
+      </div>
+
+      <div class="expert-row">
+        <div class="sc-left">
+          <span class="sc-tag">Host</span>
+          <h3>Host your own Chat &amp; Learn or hiring event</h3>
+          <p class="sc-body">Share your expertise as the subject-matter expert in a dedicated Chat &amp; Learn, or run a fully branded Meet with Companies event for the exact profile you're hiring. We bring the audience and run the room.</p>
+          <div class="sc-titles">
+            <span class="sc-title-chip">Thought leadership</span>
+            <span class="sc-title-chip">Targeted hiring</span>
+            <span class="sc-title-chip">Virtual or in person</span>
+          </div>
+          <a href="https://powertofly.com/book" class="sc-more" target="_blank" rel="noopener">Book a call →</a>
+        </div>
+        <div class="sc-right">
+          <img class="sc-photo" src="../photos/pexels-13804491-instructor-helping-learner.jpg" alt="A mentor helping a learner at her laptop">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="testimonials">
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"PowerToFly has connected us with exceptional talent around the world, and their events have expanded our reach to representative talent, giving us the opportunity to showcase why Zapier is such a special place to work."</p>
+        <div class="t-meta">
+          <div class="t-meta-info">
+            <div class="t-author">Kimberly W.</div>
+            <div class="t-company">Zapier</div>
+            <div class="t-role">Head of Talent Attraction</div>
+          </div>
+          <span class="t-logo"><img src="../employers/photos/testi-kim.jpg" alt="Kimberly W." style="width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:center top;"></span>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"We have made fantastic hires as a result of our partnership. The breadth of candidate reach, the thought leadership, and opportunities for benchmarking are all reasons we partner with PTF."</p>
+        <div class="t-meta">
+          <div class="t-meta-info">
+            <div class="t-author">Roberta S.</div>
+            <div class="t-company">Collins Aerospace</div>
+            <div class="t-role">Global Talent Acquisition Lead</div>
+          </div>
+          <span class="t-logo"><img src="../employers/photos/testi-roberta.jpg" alt="Roberta S." style="width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:center top;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07. FAQ — shared accordion -->
+<section class="section">
+  <div class="section-head">
+    <h2>Frequently asked questions</h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">Do PowerToFly events cost anything?
+        <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">No. Summits, virtual job fairs, Meet with Companies and Chat &amp; Learns are free for professionals. Companies pay to sponsor or host.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">Who can attend?
+        <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Everyone's welcome, regardless of race, color, religion, national origin, gender identity, pregnancy, disability or age. Some Meet with Companies events are invite-only because the host is hiring for a specific profile. If you need an accommodation to take part, reply to your event invitation and we'll help.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">Are events online or in person?
+        <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Most are virtual, so you can join from anywhere. Some Meet with Companies events happen in person, like recent evenings in Austin and Pune. Each event page says which it is.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">I can't make it live. Can I still watch?
+        <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Yes. Summits and Chat &amp; Learns are recorded, and everyone who registers gets the recordings. Past events stay on our events page with a "Watch recording" link.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">Is a virtual job fair a hiring event?
+        <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Yes. Every participating company has open roles on PowerToFly, and after the event we share your profile and resume with their recruiters, so you're top of mind when you apply.</div></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false">How can my company sponsor or host an event?
+        <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">Book a call with our events team. We'll talk through who you want to reach and recommend a summit sponsorship, a dedicated Chat &amp; Learn, or your own Meet with Companies event.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08. CLOSER — always-dark CTA band, primary + ghost pair -->
+<section class="section-cta">
+  <div class="section-cta-inner">
+    <span class="eyebrow">See you there</span>
+    <h2>Find your next room.</h2>
+    <p>Browse upcoming summits, job fairs and Chat &amp; Learns, or talk to us about putting your company on stage.</p>
+    <div class="cta-actions">
+      <a href="https://powertofly.com/browse-events" class="btn btn-cta" target="_blank" rel="noopener">Browse events →</a>
+      <a href="https://powertofly.com/book" class="btn btn-ghost-dark" target="_blank" rel="noopener">Host or sponsor</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div data-ptf-footer></div>
+
+<script src="../ds/ptf.js"></script>
+<script>window.PTF && PTF.initMarquee && PTF.initMarquee('evLogos');</script>
+</body>
+</html>
