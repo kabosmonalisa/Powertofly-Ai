@@ -2092,6 +2092,11 @@ img { display: block; max-width: 100%; }
 .prof-body { max-width: var(--content-narrow); margin: 0 auto; }
 .prof-body h3 { font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em; margin: 0 0 14px; }
 .prof-body p { font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+/* Profile reading rhythm (2026-12-04): all body parts sit in ONE .section and are separated here by a
+ * hairline with 48px either side, not by a section each. A section per part gave 168px gaps between
+ * short blocks and broke the profile into islands. The page's outer rhythm (--section-y) is unchanged. */
+.prof-body + .prof-body { margin-top: 48px; padding-top: 48px; border-top: 1px solid var(--line); }
+@media (max-width: 768px) { .prof-body + .prof-body { margin-top: 36px; padding-top: 36px; } }
 
 /* What I can help with — small ink check list */
 .prof-do { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
