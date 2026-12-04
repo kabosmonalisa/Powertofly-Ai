@@ -107,6 +107,14 @@
    "desc": "The employer resource library — the twin of Resources: same hero recipe, .ev-controls (chips + quick search) and infinite-scroll listing. Articles, reports and case studies in one filtered library."
   },
   {
+   "id": "p-employers-events",
+   "name": "Events for employers",
+   "file": "employers-events/index.html",
+   "group": "Pages",
+   "status": "draft",
+   "desc": "Replaces /employers/events. Double duty per Mara + Rob (2026-12-04): attend B2B events (upcoming employer Chat & Learns + 2027 summits to sponsor, then past recordings) and host/sponsor your own (Chat & Learn as SME, or sponsor a virtual summit). Resources for employers kept at the bottom, first to cut."
+  },
+  {
    "id": "p-404",
    "name": "404 — page not found",
    "file": "not-found/index.html",
