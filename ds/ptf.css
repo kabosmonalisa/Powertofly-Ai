@@ -940,7 +940,8 @@ img { display: block; max-width: 100%; }
 /* Placement variants — pick the spot the photo leaves empty; never over a face.
    --tr: top-right corner. --out: hangs off the panel's left edge (needs .sc-right--bleed
    on the panel so it isn't clipped). .sc-chat: a two-message thread (question, then the
-   reply indented) for formats where the point is the conversation. */
+   reply indented) for formats where the point is the conversation; one card with
+   both messages split by .sc-person-sep also works. */
 .sc-person-card--tr { bottom: auto; left: auto; top: 28px; right: 28px; }
 .sc-right--bleed { overflow: visible; }
 .sc-right--bleed .sc-photo { border-radius: inherit; }
