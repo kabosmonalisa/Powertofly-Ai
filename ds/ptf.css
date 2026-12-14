@@ -937,6 +937,23 @@ img { display: block; max-width: 100%; }
 /* fill the panel absolutely so the photo never drives the row height (copy does) — keeps image balanced with the side content */
 .sc-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
 .sc-person-card { position: absolute; bottom: 28px; left: 28px; background: var(--surface); border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow-card); min-width: 190px; }
+/* Placement variants — pick the spot the photo leaves empty; never over a face.
+   --tr: top-right corner. --out: hangs off the panel's left edge (needs .sc-right--bleed
+   on the panel so it isn't clipped). .sc-chat: a two-message thread (question, then the
+   reply indented) for formats where the point is the conversation. */
+.sc-person-card--tr { bottom: auto; left: auto; top: 28px; right: 28px; }
+.sc-right--bleed { overflow: visible; }
+.sc-right--bleed .sc-photo { border-radius: inherit; }
+.sc-person-card--out { left: -36px; bottom: 40px; }
+.sc-chat { position: absolute; left: 24px; bottom: 28px; display: flex; flex-direction: column; gap: 10px; max-width: 240px; }
+.sc-chat .sc-person-card { position: static; min-width: 0; }
+.sc-chat .sc-person-card + .sc-person-card { margin-left: 40px; }
+/* Once the rows stack (≤900px) the panel is full width, so the card can't hang off it. */
+@media (max-width: 900px) { .sc-person-card--out { left: 20px; bottom: 20px; } }
+@media (max-width: 700px) {
+  .sc-person-card--out { left: 16px; bottom: 16px; }
+  .sc-chat { left: 16px; bottom: 16px; max-width: 220px; }
+}
 .sc-person-name { font-size: 14px; font-weight: 700; color: var(--ink); }
 .sc-person-role { font-size: 12px; color: var(--accent); font-weight: 500; margin-top: 2px; }
 .sc-person-sep { border: none; border-top: 1px solid var(--line); margin: 8px 0; }
