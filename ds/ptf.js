@@ -408,7 +408,7 @@ window.PTF = (function () {
         <h5>For employers</h5>\
         <a href="https://powertofly.com/solutions/hire-ai-experts/" target="_blank" rel="noopener">Hire AI experts</a>\
         <a href="https://powertofly.com/employers/improve-ai-performance" target="_blank" rel="noopener">Improve AI performance</a>\
-        <a href="https://powertofly.com/employers/events" target="_blank" rel="noopener">Webinars</a>\
+        <a href="https://powertofly.com/employers/events" target="_blank" rel="noopener">Events</a>\
         <a href="https://powertofly.com/up/employers" target="_blank" rel="noopener">Resources</a>\
       </div>\
       <div class="footer-col">\
