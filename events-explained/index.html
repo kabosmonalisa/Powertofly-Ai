@@ -17,7 +17,7 @@
   Components used, top to bottom:
     .section-hero.hero-glow + .section-head + .cta-actions   — hero
     .section-statband                                        — proof numbers
-    .experts-list > .expert-row (.sc-left / .sc-right + .sc-photo, clean photos, no overlays) — the three formats, then host or sponsor
+    .experts-list > .expert-row (.sc-left / .sc-right + .sc-photo; overlays only where they add something: .sc-person-card, .logo-tile, .how-portrait-icon — never dates) — the three formats, then host or sponsor
     .section-how / .how-inner / .steps                       — how to take part (talent)
     .testimonials > .t-card                                  — employer proof (existing quotes from /employers)
     .faq-list                                                — FAQ
@@ -74,6 +74,12 @@
         </div>
         <div class="sc-right">
           <img class="sc-photo" src="https://images.pexels.com/photos/3184338/pexels-photo-3184338.jpeg?auto=compress&cs=tinysrgb&w=1000&h=800&fit=crop" alt="Black professionals talking over charts and a laptop"><!-- same photo as the Amplifying Black Excellence summit page -->
+          <!-- overlay: the 2027 two-day format at a glance -->
+          <div class="sc-person-card">
+            <div class="sc-person-name">Day 1 · Summit</div>
+            <hr class="sc-person-sep">
+            <div class="sc-person-name">Day 2 · Virtual job fair</div>
+          </div>
         </div>
       </div>
 
@@ -91,6 +97,12 @@
         </div>
         <div class="sc-right">
           <img class="sc-photo" src="https://images.pexels.com/photos/5439381/pexels-photo-5439381.jpeg?auto=compress&cs=tinysrgb&w=1000&h=1000&fit=crop" alt="A candidate shaking hands with a hiring manager in a meeting room">
+          <!-- overlay: a real Meet with Companies host (Expedia Group hosted in person, 2026) -->
+          <div class="sc-person-card">
+            <div class="sc-person-role">Hosted by</div>
+            <hr class="sc-person-sep">
+            <div class="logo-cluster"><span class="logo-tile logo-tile--lg"><img src="../logos/expedia.png" alt="Expedia Group"></span></div>
+          </div>
         </div>
       </div>
 
@@ -194,6 +206,7 @@
         </div>
         <div class="sc-right">
           <img class="sc-photo" src="https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1000&h=1000&fit=crop" alt="A team meeting where two colleagues shake hands across the table">
+          <img src="../PowerToFly-Icon.svg" alt="" class="how-portrait-icon" aria-hidden="true"><!-- brand mark, same recipe as the How it works card -->
         </div>
       </div>
 
