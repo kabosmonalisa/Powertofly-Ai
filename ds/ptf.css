@@ -936,7 +936,11 @@ img { display: block; max-width: 100%; }
 .sc-tint-amber { background: #FAF1E8; }
 /* fill the panel absolutely so the photo never drives the row height (copy does) — keeps image balanced with the side content */
 .sc-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
-.sc-person-card { position: absolute; bottom: 28px; left: 28px; background: var(--surface); border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow-card); min-width: 190px; }
+.sc-person-card { position: absolute; bottom: 28px; left: 28px; background: var(--surface); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow-card); min-width: 200px; max-width: 300px; }
+/* inner rhythm: label 4px above its line, 12px around rules; nested rows bring no margins of their own */
+.sc-person-card > .sc-person-role:first-child { margin: 0 0 4px; }
+.sc-person-card .ev-people, .sc-person-card .ev-faces { margin: 0; }
+.sc-person-card .ev-faces + .sc-person-name { margin-top: 10px; }
 /* Placement variants — pick the spot the photo leaves empty; never over a face.
    --tr: top-right corner. --out: hangs off the panel's left edge (needs .sc-right--bleed
    on the panel so it isn't clipped). .sc-chat: a two-message thread (question, then the
@@ -949,17 +953,17 @@ img { display: block; max-width: 100%; }
    messages (avatar + bubble; the speaker's reply flips right in brand green), and a
    message field. Shows an interactive format at a glance. */
 .sc-chat { position: absolute; left: 24px; bottom: 24px; width: 290px; background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--shadow-card); overflow: hidden; }
-.sc-chat-hd { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.sc-chat-hd { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--ink); }
 .sc-chat-live { width: 8px; height: 8px; border-radius: 50%; background: #4FE8A9; box-shadow: 0 0 0 3px rgba(79,232,169,.25); flex-shrink: 0; }
 .sc-chat-count { margin-left: auto; font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
-.sc-chat-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
+.sc-chat-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .sc-chat-msg { display: flex; align-items: flex-end; gap: 8px; }
 .sc-chat-msg img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .sc-chat-msg.is-reply { flex-direction: row-reverse; }
-.sc-chat-bubble { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 8px 11px; font-size: 12.5px; line-height: 1.4; color: var(--ink); }
+.sc-chat-bubble { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 9px 12px; font-size: 12.5px; line-height: 1.4; color: var(--ink); }
 .sc-chat-who { display: block; font-size: 10.5px; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
 .sc-chat-msg.is-reply .sc-chat-bubble { background: rgba(79,232,169,.18); border-color: rgba(79,232,169,.45); border-radius: 14px 14px 4px 14px; }
-.sc-chat-input { display: flex; align-items: center; gap: 8px; margin: 0 14px 12px; padding: 7px 8px 7px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 12px; color: var(--ink-3); }
+.sc-chat-input { display: flex; align-items: center; gap: 8px; margin: 0 16px 16px; padding: 7px 8px 7px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 12px; color: var(--ink-3); }
 .sc-chat-send { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .sc-chat-send svg { width: 13px; height: 13px; fill: currentColor; }
 /* --out: hangs off the panel's left edge (panel needs .sc-right--bleed). Once rows
@@ -972,11 +976,14 @@ img { display: block; max-width: 100%; }
 @media (max-width: 900px) { .sc-person-card--out { left: 20px; bottom: 20px; } .sc-chat { bottom: 16px; } }
 @media (max-width: 700px) {
   .sc-person-card--out { left: 16px; bottom: 16px; }
+  .sc-person-card { padding: 12px 14px; min-width: 0; max-width: 240px; }
+  .sc-person-card--tr { top: 14px; right: 14px; }
+  .sc-person-sep { margin: 10px 0; }
   .sc-chat { left: 14px; bottom: 14px; width: 260px; }
 }
-.sc-person-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.sc-person-name { font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--ink); }
 .sc-person-role { font-size: 12px; color: var(--accent); font-weight: 500; margin-top: 2px; }
-.sc-person-sep { border: none; border-top: 1px solid var(--line); margin: 8px 0; }
+.sc-person-sep { border: none; border-top: 1px solid var(--line); margin: 12px 0; }
 .sc-person-verify { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
 .sc-verify-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(79,232,169,0.2); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .sc-mock-wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; }
