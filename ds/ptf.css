@@ -966,12 +966,23 @@ img { display: block; max-width: 100%; }
 .sc-chat-input { display: flex; align-items: center; gap: 8px; margin: 0 16px 16px; padding: 7px 8px 7px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 12px; color: var(--ink-3); }
 .sc-chat-send { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .sc-chat-send svg { width: 13px; height: 13px; fill: currentColor; }
-/* --out: hangs off the panel's left edge (panel needs .sc-right--bleed). Once rows
-   stack (≤900px) it moves to the right corner, where portrait photos are usually empty,
-   and on phones drops the reply so the window stays below the face. */
-.sc-chat.sc-chat--out { left: -36px; bottom: 40px; }
-@media (max-width: 900px) { .sc-chat.sc-chat--out { left: auto; right: 20px; bottom: 16px; } }
-@media (max-width: 700px) { .sc-chat.sc-chat--out { right: 14px; bottom: 14px; } .sc-chat--out .sc-chat-msg.is-reply { display: none; } }
+/* Hanging windows — every overlay on a row is the same .sc-chat window, nudged
+   past the photo's OUTER edge so it bridges photo and page (panel needs
+   .sc-right--bleed). --out hangs off the left edge, --out-r off the right edge
+   (top). Once rows stack (≤900px) they hang off the bottom edge instead. */
+.sc-chat.sc-chat--out { left: -40px; bottom: 40px; }
+.sc-chat.sc-chat--out-r { left: auto; right: -40px; top: 40px; bottom: auto; }
+.sc-chat .sc-person-name + .ev-people, .sc-chat .sc-person-name + .sc-titles { margin-top: 10px; }
+.sc-chat .ev-people, .sc-chat .sc-titles { margin-bottom: 0; }
+/* Stacked rows (≤900px): the window drops to hang off the photo's BOTTOM edge
+   instead, so it stays partly outside the image and clear of faces. */
+@media (max-width: 900px) {
+  .sc-right--bleed { margin-bottom: 32px; }
+  .sc-chat.sc-chat--out, .sc-chat.sc-chat--out-r { top: auto; right: auto; left: 20px; bottom: -32px; }
+}
+@media (max-width: 700px) {
+  .sc-chat.sc-chat--out, .sc-chat.sc-chat--out-r { left: 14px; bottom: -32px; width: calc(100% - 28px); max-width: 300px; }
+}
 /* Once the rows stack (≤900px) the panel is full width, so the card can't hang off it. */
 @media (max-width: 900px) { .sc-person-card--out { left: 20px; bottom: 20px; } .sc-chat { bottom: 16px; } }
 @media (max-width: 700px) {
