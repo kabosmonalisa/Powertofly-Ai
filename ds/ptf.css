@@ -962,6 +962,12 @@ img { display: block; max-width: 100%; }
 .sc-chat-input { display: flex; align-items: center; gap: 8px; margin: 0 14px 12px; padding: 7px 8px 7px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 12px; color: var(--ink-3); }
 .sc-chat-send { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .sc-chat-send svg { width: 13px; height: 13px; fill: currentColor; }
+/* --out: hangs off the panel's left edge (panel needs .sc-right--bleed). Once rows
+   stack (≤900px) it moves to the right corner, where portrait photos are usually empty,
+   and on phones drops the reply so the window stays below the face. */
+.sc-chat.sc-chat--out { left: -36px; bottom: 40px; }
+@media (max-width: 900px) { .sc-chat.sc-chat--out { left: auto; right: 20px; bottom: 16px; } }
+@media (max-width: 700px) { .sc-chat.sc-chat--out { right: 14px; bottom: 14px; } .sc-chat--out .sc-chat-msg.is-reply { display: none; } }
 /* Once the rows stack (≤900px) the panel is full width, so the card can't hang off it. */
 @media (max-width: 900px) { .sc-person-card--out { left: 20px; bottom: 20px; } .sc-chat { bottom: 16px; } }
 @media (max-width: 700px) {
