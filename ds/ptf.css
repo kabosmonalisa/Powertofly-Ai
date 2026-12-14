@@ -939,7 +939,7 @@ img { display: block; max-width: 100%; }
 .sc-person-card { position: absolute; bottom: 28px; left: 28px; background: var(--surface); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow-card); min-width: 200px; max-width: 300px; }
 /* inner rhythm: label 4px above its line, 12px around rules; nested rows bring no margins of their own */
 .sc-person-card > .sc-person-role:first-child { margin: 0 0 4px; }
-.sc-person-card .ev-people, .sc-person-card .ev-faces { margin: 0; }
+.sc-person-card .ev-people, .sc-person-card .ev-faces, .sc-person-card .sc-titles { margin: 0; }
 .sc-person-card .ev-faces + .sc-person-name { margin-top: 10px; }
 /* Placement variants — pick the spot the photo leaves empty; never over a face.
    --tr: top-right corner. --out: hangs off the panel's left edge (needs .sc-right--bleed
