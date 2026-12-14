@@ -101,14 +101,6 @@
 .jb-addon-price{font-size:13px;font-weight:600;color:var(--ink-2);margin-top:auto;margin-bottom:10px;}
 .jb-addon-link{background:none;border:0;padding:0;font:inherit;font-size:14px;font-weight:600;color:var(--green);text-align:left;cursor:pointer;text-decoration:none;}
 .jb-addon-link:hover{text-decoration:underline;}
-.jb-guide{max-width:1000px;margin:0 auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);}
-.jb-guide-row{display:grid;grid-template-columns:1.1fr 1.4fr auto;gap:24px;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line);}
-.jb-guide-row:last-child{border-bottom:0;}
-.jb-guide-need{font-size:16px;font-weight:600;color:var(--ink);line-height:1.35;}
-.jb-guide-need span{display:block;font-size:13px;font-weight:500;color:var(--ink-3);margin-bottom:2px;}
-.jb-guide-pick h3{font-family:'Inter Tight',sans-serif;font-size:17px;font-weight:700;color:var(--ink);margin-bottom:2px;}
-.jb-guide-pick p{font-size:14px;color:var(--ink-3);line-height:1.45;}
-@media(max-width:680px){.jb-guide-row{grid-template-columns:1fr;gap:8px;padding:18px 20px;}}
 .jb-compare-wrap{max-width:1000px;margin:0 auto;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);}
 .jb-compare{width:100%;min-width:640px;border-collapse:collapse;font-size:14px;color:var(--ink-2);}
 .jb-compare th,.jb-compare td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;}
@@ -411,33 +403,19 @@
         <h2>Which option is right for you?</h2>
         <p>Every option includes your free job post.</p>
       </div>
-      <!-- v6.1 (Dec 14): replaced the feature checklist table (each option only ticked its own rows, so it compared nothing).
-           Now a "pick by what you need" guide, following Kristina's customer-need framing. Same facts as Mara's v4 Copy Updates doc. COPY: confirm with Mara. -->
-      <div class="jb-guide">
-        <div class="jb-guide-row">
-          <p class="jb-guide-need"><span>If you</span> want more people to see your job</p>
-          <div class="jb-guide-pick">
-            <h3>Spotlight</h3>
-            <p>Featured on the job board, in our newsletter and on social</p>
-          </div>
-          <button class="jb-addon-link" type="button" onclick="pickPlan('boost')">Spotlight your job →</button>
-        </div>
-        <div class="jb-guide-row">
-          <p class="jb-guide-need"><span>If you</span> want good candidates sent to you</p>
-          <div class="jb-guide-pick">
-            <h3>Match</h3>
-            <p>Candidates our team picks for your role</p>
-          </div>
-          <button class="jb-addon-link" type="button" onclick="pickPlan('match')">Get your matches →</button>
-        </div>
-        <div class="jb-guide-row">
-          <p class="jb-guide-need"><span>If you</span> don&rsquo;t have time to recruit</p>
-          <div class="jb-guide-pick">
-            <h3>Recruiter on demand</h3>
-            <p>A recruiter finds and screens people. You do the interviews.</p>
-          </div>
-          <a class="jb-addon-link" href="../book/">Request a recruiter →</a>
-        </div>
+      <!-- v6: table from Mara's v4 Copy Updates doc — Full-service column and "Interviews and placement" row removed. -->
+      <div class="jb-compare-wrap">
+        <table class="jb-compare">
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Spotlight</th><th scope="col">Match</th><th scope="col">Recruiter on demand</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Featured badge and a spot near the top</th><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td><span class="jb-dash" aria-label="Not included">–</span></td><td><span class="jb-dash" aria-label="Not included">–</span></td></tr>
+            <tr><th scope="row">Promoted in our newsletter and on social</th><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td><span class="jb-dash" aria-label="Not included">–</span></td><td><span class="jb-dash" aria-label="Not included">–</span></td></tr>
+            <tr><th scope="row">Candidates hand-picked by our team</th><td><span class="jb-dash" aria-label="Not included">–</span></td><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
+            <tr><th scope="row">Outreach and applicant management</th><td><span class="jb-dash" aria-label="Not included">–</span></td><td><span class="jb-dash" aria-label="Not included">–</span></td><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
+          </tbody>
+        </table>
       </div>
 
       <!-- v3: branding package gets its own page (not built yet). COPY: confirm -->
