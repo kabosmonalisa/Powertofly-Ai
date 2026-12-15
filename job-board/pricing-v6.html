@@ -95,6 +95,7 @@
 .jb-addon p{font-size:14px;color:var(--ink-3);line-height:1.45;margin-bottom:12px;}
 .jb-addon-stat{font-size:13px;color:var(--ink-3);line-height:1.4;margin-bottom:12px;}
 .jb-addon-stat strong{display:block;font-family:'Inter Tight',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.02em;color:var(--ink);line-height:1.1;}
+.jb-addon p.jb-addon-inc{font-size:13px;font-weight:600;color:var(--ink-2);}
 .jb-addons.is-three{grid-template-columns:repeat(3,minmax(0,1fr));}
 @media(max-width:860px){.jb-addons.is-three{grid-template-columns:1fr;}}
 .jb-addons-note{max-width:1000px;margin:12px auto 0;font-size:12px;color:var(--ink-3);}
@@ -372,6 +373,7 @@
       <!-- v3: add-ons are secondary (Mara): smaller, soft background, one line each. COPY: confirm -->
       <!-- v6 (Dec 14): copy from Mara's "Job Board Pricing Page v4 Copy Updates" doc, after Milena's review: heading "Boost your job post", Boost renamed Spotlight, Full-service hiring removed. Spotlight + Match prices asked of Cristina. -->
       <!-- Copy from Mara (Nov 24). Stats on Boost, Match and Recruiter are PLACEHOLDERS — COPY: confirm before launch. 380K+ is approved sitewide and in the GTM deck (Mara, Nov 25). -->
+      <!-- "Includes…" lines mirror the cumulative tiers Mara asked for in the table (Dec 15). COPY: confirm -->
       <div class="jb-addons is-three">
         <div class="jb-addon">
           <div class="jb-plan-icon">
@@ -379,6 +381,7 @@
           </div>
           <h3>Spotlight</h3>
           <p>Reach more people with a featured slot, newsletter mention, and social campaign.</p>
+          <p class="jb-addon-inc">Includes your free job post</p>
           <div class="jb-addon-stat"><strong>7x</strong> more applications with Spotlight</div>
           <div class="jb-addon-price">[Price TBD] per job</div>
           <button class="jb-addon-link" type="button" onclick="pickPlan('boost')">Spotlight your job →</button>
@@ -389,6 +392,7 @@
           </div>
           <h3>Match</h3>
           <p>Our team hand-picks candidates who fit your role and sends them your way.</p>
+          <p class="jb-addon-inc">Includes everything in Spotlight</p>
           <div class="jb-addon-stat"><strong>85%</strong> of matched candidates move to interview</div>
           <div class="jb-addon-price">[Price TBD] per job</div>
           <button class="jb-addon-link" type="button" onclick="pickPlan('match')">Get your matches →</button>
@@ -399,6 +403,7 @@
           </div>
           <h3>Recruiter on demand</h3>
           <p>A recruiter manages outreach and applicants, and you run the interviews.</p>
+          <p class="jb-addon-inc">Includes everything in Match</p>
           <div class="jb-addon-stat"><strong>15</strong> qualified candidates per role, on average</div>
           <div class="jb-addon-price">[Price TBD]</div>
           <a class="jb-addon-link" href="../book/">Request a recruiter →</a>
@@ -733,7 +738,7 @@
     setText('jbSuccessSub', free
       ? 'Post your first job for free and share it with our community. You can add more reach or hiring help anytime.'
       : 'Your account is active and ready. Post your job and start hearing from candidates in our community.');
-    if (p === 'match') { setText('jbPkgName', 'Match (1 job)'); setText('jbPkgSub', 'A hand-checked batch of candidates matched to your role'); }
+    if (p === 'match') { setText('jbPkgName', 'Match (1 job)'); setText('jbPkgSub', 'Candidates hand-picked for your role, plus everything in Spotlight'); }
     if (p === 'boost') { setText('jbPkgName', 'Spotlight (1 job)'); setText('jbPkgSub', 'Featured badge, newsletter mention, and social posts'); }
     showScreen('screen-company');
   }
