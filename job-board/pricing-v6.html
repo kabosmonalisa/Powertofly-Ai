@@ -114,7 +114,17 @@
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 @media(max-width:960px){.jb-addons{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:860px){.jb-free{grid-template-columns:1fr;gap:32px;padding:32px 24px;}.jb-free-preview .sci-card{margin:0 auto;}}
-@media(max-width:680px){.jb-addons{grid-template-columns:1fr;}.jb-compare tbody th{position:sticky;left:0;background:var(--surface);}}
+@media(max-width:680px){.jb-addons{grid-template-columns:1fr;}
+  /* Phone: each feature gets its own line with the four ticks under it, so nothing scrolls sideways. */
+  .jb-compare{min-width:0;display:block;}
+  .jb-compare thead,.jb-compare tbody{display:block;}
+  .jb-compare tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;border-bottom:1px solid var(--line);}
+  .jb-compare tbody tr:last-child{border-bottom:0;}
+  .jb-compare th,.jb-compare td{border-bottom:0;padding:4px 4px 14px;}
+  .jb-compare thead th{font-size:12px;line-height:1.25;padding:14px 4px;}
+  .jb-compare thead th:first-child{position:absolute;padding:0;}
+  .jb-compare tbody th{grid-column:1/-1;text-align:center;padding:14px 16px 4px;}
+}
 @media(max-width:960px){.jb-plans,.jb-plans.is-two{grid-template-columns:1fr;max-width:560px;}}
 /* placeholder price — the number isn't decided yet; dashed so nobody reads it as final */
 .jb-plan-price.is-tbd{font-size:26px;color:var(--ink-3);border:1.5px dashed var(--line-2);border-radius:var(--r-md);padding:10px 14px;display:inline-block;align-self:flex-start;}
@@ -403,17 +413,18 @@
         <h2>Which option is right for you?</h2>
         <p>Every option includes your free job post.</p>
       </div>
-      <!-- v6: table from Mara's v4 Copy Updates doc — Full-service column and "Interviews and placement" row removed. -->
+      <!-- v6 (Dec 15, Mara): Free column added; each tier includes everything in the tier before it. -->
       <div class="jb-compare-wrap">
-        <table class="jb-compare">
-          <thead>
-            <tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Spotlight</th><th scope="col">Match</th><th scope="col">Recruiter on demand</th></tr>
+        <table class="jb-compare" role="table">
+          <thead role="rowgroup">
+            <tr role="row"><th scope="col" role="columnheader"><span class="sr-only">Feature</span></th><th scope="col" role="columnheader">Free</th><th scope="col" role="columnheader">Spotlight</th><th scope="col" role="columnheader">Match</th><th scope="col" role="columnheader">Recruiter on demand</th></tr>
           </thead>
-          <tbody>
-            <tr><th scope="row">Featured badge and a spot near the top</th><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td><span class="jb-dash" aria-label="Not included">–</span></td><td><span class="jb-dash" aria-label="Not included">–</span></td></tr>
-            <tr><th scope="row">Promoted in our newsletter and on social</th><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td><span class="jb-dash" aria-label="Not included">–</span></td><td><span class="jb-dash" aria-label="Not included">–</span></td></tr>
-            <tr><th scope="row">Candidates hand-picked by our team</th><td><span class="jb-dash" aria-label="Not included">–</span></td><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
-            <tr><th scope="row">Outreach and applicant management</th><td><span class="jb-dash" aria-label="Not included">–</span></td><td><span class="jb-dash" aria-label="Not included">–</span></td><td><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
+          <tbody role="rowgroup">
+            <tr role="row"><th scope="row" role="rowheader">Job board posting</th><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Featured badge and a spot near the top of the job board</th><td role="cell"><span class="jb-dash" aria-label="Not included">–</span></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Promoted in our newsletter and on social</th><td role="cell"><span class="jb-dash" aria-label="Not included">–</span></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Candidates hand-picked by our team</th><td role="cell"><span class="jb-dash" aria-label="Not included">–</span></td><td role="cell"><span class="jb-dash" aria-label="Not included">–</span></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
+            <tr role="row"><th scope="row" role="rowheader">Outreach and applicant management</th><td role="cell"><span class="jb-dash" aria-label="Not included">–</span></td><td role="cell"><span class="jb-dash" aria-label="Not included">–</span></td><td role="cell"><span class="jb-dash" aria-label="Not included">–</span></td><td role="cell"><svg class="jb-tick" viewBox="0 0 24 24" aria-label="Included"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></td></tr>
           </tbody>
         </table>
       </div>
