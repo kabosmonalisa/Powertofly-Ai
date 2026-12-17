@@ -34,14 +34,18 @@
 .tal-count { font-size: 13px; color: var(--ink-3); margin: 0; white-space: nowrap; }
 /* hover = the shared clickable-card language (matches .ev-row / .up-card in ptf.css): lift, border → transparent, soft shadow */
 /* Two kinds of card (Lizu, 2026-12-17). FEATURED: a few people we know well, with photo and
-   first name. EVERYONE ELSE: anonymised, no photo and no name, because a face can be
-   reverse-searched in seconds. Both lead with place, then title. */
+   first name. EVERYONE ELSE: anonymised, no name and a blurred photo in the gradient ring (Mara's
+   talent snapshot idea), because a clear face can be reverse-searched in seconds. The blur is
+   saved into the files in photos/blurred/, never a CSS filter. Both lead with place, then title. */
 .tal-card { cursor: default; }
 .tal-card:hover { transform: none; box-shadow: none; border-color: var(--line); }
+.tal-ring { width: 88px; height: 88px; flex: none; border-radius: var(--r-pill); border: 3px solid transparent; margin-bottom: 14px;
+  background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--iri-cyan), var(--iri-green) 50%, var(--iri-lime)) border-box; }
+.tal-ring img { display: block; width: 100%; height: 100%; padding: 3px; box-sizing: border-box; border-radius: var(--r-pill); object-fit: cover; }
+.pm-top .tal-ring { width: 120px; height: 120px; margin: 0; }
 .tal-place { display: flex; align-items: flex-start; gap: 5px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--ink-2); margin-bottom: 6px; }
 .tal-place svg { width: 16px; height: 16px; flex: none; margin: 1px 0 0 -2px; fill: currentColor; }
 .tal-badge { align-self: flex-start; margin-top: 10px; }
-.tal-card .sc-titles { margin-top: 12px; }
 /* tablet: the side rail leaves just under two 240px columns, which made one huge card per row */
 @media (min-width: 761px) and (max-width: 900px) { .tal-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
 .tal-foot { margin-top: auto; padding-top: 13px; border-top: 1px solid var(--line); }
@@ -65,10 +69,19 @@
 .pm-text { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); margin: 8px 0 0; }
 .modal-body .card-title:not(:first-child) { margin-top: 26px; }
 .modal-body .prof-do, .modal-body .prof-exp { margin-top: 12px; }
-#talModal form button[type="submit"] { margin-top: 14px; }
+.tal-card .btn:disabled, #pmIntro:disabled { opacity: .5; pointer-events: none; } /* intro already requested */
+.modal-foot .auth-fineprint { text-align: left; }
+.pm-go { justify-content: space-between; } .pm-go .pm-switch { margin: 0; }
+/* wide modal: who they are on the left, what you do or read on the right */
+.pm-cols { display: grid; gap: 26px; align-items: start; } .pm-cols > * { min-width: 0; }
+@media (min-width: 761px) { .pm-cols { grid-template-columns: 1fr 1.15fr; gap: 44px; } }
+.pm-cols .card-title:first-child { margin-top: 0; }
+.pm-similar .prof-exp-row { align-items: center; padding: 14px 0; }
+.pm-similar button { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
 .pm-switch { margin-top: 14px; font-size: 14px; color: var(--ink-3); text-align: center; }
 .pm-switch button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
-@media (max-width: 640px) { .pm-top { gap: 16px; } .pm-photo { width: 92px; } #talModal h2 { font-size: 23px; } }
+/* phone: drop what the card already said, so the form is in view without scrolling */
+@media (max-width: 640px) { .pm-recap { display: none; } .pm-go .btn { width: 100%; justify-content: center; } .pm-go .pm-switch { width: 100%; } .modal-foot .auth-fineprint { text-align: center; } .pm-top { gap: 16px; } .pm-photo { width: 92px; } .pm-top .tal-ring { width: 88px; height: 88px; } #talModal h2 { font-size: 23px; } }
 .tal-empty { color: var(--ink-3); font-size: 15px; padding: 32px 0; display: none; }
 .tal-empty.show { display: block; }
 [hidden] { display: none !important; }
@@ -318,15 +331,16 @@
 
 </main>
 
-<!-- ONE MODAL, four views: sign up / log in, profile, request an intro, sent.
+<!-- ONE MODAL: preview + sign up, log in, profile, request an intro, sent.
      Shared .modal shell (PTF.initModal). Which view opens depends on whether the visitor is
      signed in; after signing up they land on exactly what they clicked. COPY: confirm -->
 <div class="modal-scrim" id="talModal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
     <button class="modal-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
     <div class="modal-head">
       <div class="pm-top">
         <div class="pm-photo" id="pmPhoto"></div>
+        <div class="tal-ring" id="pmRing"><img src="data:," alt="Blurred photo"></div>
         <div>
           <div class="eyebrow" id="pmEyebrow" style="margin-bottom:8px"></div>
           <div class="tal-place" id="pmPlace"></div>
@@ -336,37 +350,97 @@
       </div>
     </div>
 
+    <!-- CAPTURE FLOW (Lizu, 2026-12-17). Both buttons need a real employer account: name, company,
+         work email, password, and the role they hire for. See profile shows the person first and
+         names what is locked. Request intro signs up and sends the request in one form. Once signed
+         in, nothing already given is asked again. -->
     <div class="modal-body" data-view="gate">
-      <p class="pm-text" id="gateWhy" style="margin:0 0 16px"></p>
-      <form class="auth-form" id="gateForm">
-        <div class="field-row" data-signup>
-          <div class="field"><label for="gName">Your name</label><input id="gName" type="text" autocomplete="name" required></div>
-          <div class="field"><label for="gCompany">Company</label><input id="gCompany" type="text" autocomplete="organization" required></div>
+      <div class="pm-cols">
+        <div>
+          <div id="gatePreview"></div>
+          <h3 class="card-title">In the full profile</h3>
+          <ul class="prof-do" id="gateLocked"></ul>
         </div>
-        <div class="field"><label for="gEmail">Work email</label><input id="gEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
-        <div class="field"><label for="gPass" id="gPassLabel">Create a password</label><input id="gPass" type="password" required></div>
-        <div class="field"><label for="gRole">Which role are you hiring for?</label><input id="gRole" type="text" placeholder="e.g. Senior data engineer" required></div>
-        <button class="btn btn-primary btn-block" type="submit" id="gateBtn"></button>
+        <div>
+          <h3 class="card-title" style="margin-bottom:14px">Create your free employer account</h3>
+          <form class="auth-form" id="gateForm">
+          <div class="field-row">
+            <div class="field"><label for="gName">Your name</label><input id="gName" type="text" autocomplete="name" required></div>
+            <div class="field"><label for="gCompany">Company</label><input id="gCompany" type="text" autocomplete="organization" required></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="gEmail">Work email</label><input id="gEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
+            <div class="field"><label for="gPass">Create a password</label><input id="gPass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
+          </div>
+          <div class="field"><label for="gRole">Role you're hiring for</label><input id="gRole" type="text" placeholder="e.g. Senior data engineer" required></div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot" data-view="gate">
+      <div class="modal-actions pm-go"><button class="btn btn-primary" type="submit" form="gateForm">Sign up and see profile →</button>
+        <p class="pm-switch">Already have an account? <button type="button" data-login>Log in</button></p></div>
+      <p class="auth-fineprint">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+    </div>
+
+    <div class="modal-body" data-view="login">
+      <h3 class="card-title" style="margin-bottom:14px">Log in to your employer account</h3>
+      <form class="auth-form" id="loginForm">
+        <div class="field-row">
+          <div class="field"><label for="lEmail">Work email</label><input id="lEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
+          <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+        </div>
       </form>
-      <p class="pm-switch"><span id="gateAlt"></span> <button type="button" id="gateSwitch"></button></p>
+    </div>
+    <div class="modal-foot" data-view="login">
+      <div class="modal-actions pm-go"><button class="btn btn-primary" type="submit" form="loginForm">Log in →</button>
+        <p class="pm-switch">New to PowerToFly? <button type="button" id="loginBack">Sign up free</button></p></div>
     </div>
 
     <div class="modal-body" data-view="profile" id="pmProfile"></div>
     <div class="modal-foot" data-view="profile">
-      <div class="modal-actions"><button class="btn btn-primary" type="button" id="pmIntro">Request intro →</button></div>
+      <div class="modal-actions pm-go"><button class="btn btn-primary" type="button" id="pmIntro">Request intro →</button></div>
     </div>
 
     <div class="modal-body" data-view="intro">
       <form class="auth-form" id="introForm">
-        <div class="field"><label for="iRole">Which role are you hiring for?</label><input id="iRole" type="text" required></div>
-        <div class="field"><label for="iNote">Any notes? <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label><textarea id="iNote" rows="3" placeholder="Is there anything we or the candidate should know before we connect you?"></textarea></div>
-        <button class="btn btn-primary btn-block" type="submit">Send my request →</button>
+        <div id="iAccount">
+          <h3 class="card-title" style="margin-bottom:14px">Create your free employer account</h3>
+          <div class="auth-form">
+          <div class="field-row">
+            <div class="field"><label for="iName">Your name</label><input id="iName" type="text" autocomplete="name" required></div>
+            <div class="field"><label for="iCompany">Company</label><input id="iCompany" type="text" autocomplete="organization" required></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="iEmail">Work email</label><input id="iEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
+            <div class="field"><label for="iPass">Create a password</label><input id="iPass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
+          </div>
+          </div>
+          <h3 class="card-title" style="margin-bottom:14px">About the role</h3>
+        </div>
+        <div class="field"><label for="iRole">Role you're hiring for</label><input id="iRole" type="text" placeholder="e.g. Senior data engineer" required></div>
+        <div class="field"><label for="iNote">Anything we should know? <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label><textarea id="iNote" rows="3" placeholder="Start date, contract or full-time, must-haves"></textarea></div>
       </form>
+    </div>
+    <div class="modal-foot" data-view="intro">
+      <div class="modal-actions pm-go"><button class="btn btn-primary" type="submit" form="introForm" id="iSend"></button>
+        <p class="pm-switch" id="iLogin">Already have an account? <button type="button" data-login>Log in</button></p>
+        <p class="pm-switch" id="iReply">We'll reply to <strong id="iReplyTo"></strong></p></div>
+      <p class="auth-fineprint" id="iTerms">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
     </div>
 
     <div class="modal-body" data-view="sent">
-      <h3 class="card-title">Request sent</h3>
-      <p class="pm-text">We will reply within one business day. We contact the person first and introduce you by email as soon as they agree.</p>
+      <div class="pm-cols">
+        <div>
+          <h3 class="card-title">Request sent</h3>
+          <!-- COPY: confirm the one-business-day promise -->
+          <p class="pm-text">We'll check with <span id="sentWho"></span> first, then email you at <strong id="sentEmail"></strong> within one business day.</p>
+        </div>
+        <div id="sentMore">
+          <h3 class="card-title">Similar people</h3>
+          <div class="prof-exp pm-similar" id="sentSimilar"></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -450,60 +524,67 @@ function sendBrief() {
       city, country    from LinkedIn
       skills           first three
       trust            1 profile reviewed · 2 spoke with us · 3 we know them well (set by our team)
-      years, about     from LinkedIn
+      years            from LinkedIn
+      line             one sentence on what they have done, written by the recruiter after the call.
+                       No company names for anonymous people: name + title can reveal who it is.
+      why              three bullets from the recruiter's call notes, same no-company-names rule.
+                       Anonymous people only; featured people have helps and jobs instead.
       rate             only when confirmed on a call
-    Featured people add: name, photo, badge (why we know them), helps, jobs.
-    ⚠️ In production the API must send years, rate, about, helps and jobs only to signed-in
+      photo            clear for featured people. For everyone else it must arrive ALREADY BLURRED:
+                       blur the file on the server, never with CSS, and never send the original.
+    Featured people add: name, about, badge (why we know them), helps, jobs.
+    ⚠️ In production the API must send rate, about, why, helps and jobs only to signed-in
     employers. Here everything sits in the page because it is a prototype. ── */
 var PEOPLE = [
+  /* COPY: confirm every featured "line" with Mara */
   /* FEATURED · REAL PEOPLE. Copy comes from their own profile pages. Elizabeth and Deveshe
      must both approve being featured here before launch. */
-  {"id": "elizabeth-grillo", "group": "featured", "name": "Elizabeth", "title": "Senior QA automation engineer", "city": "Buenos Aires", "country": "Argentina", "photo": "../photos/elizabeth-grillo.jpg", "badge": "Claude certified", "skills": ["Agentic AI", "Test automation", "Appium"], "trust": 3, "years": "20+", "about": "Elizabeth has spent more than 20 years in software quality, and the last five have focused on mobile test automation. At BuzzFeed, she led QA strategy and automation for apps like Tasty and Island, and built AI agent workflows that map an app's elements and write its automated tests.", "helps": ["Bringing AI agents into QA, including element mapping and automated test generation.", "Applying Claude in real workflows, with prompt engineering, evaluation of AI outputs and responsible AI practices.", "Building and maintaining automated test suites for native iOS and Android apps.", "Integrating automated tests into CI/CD pipelines and keeping them stable.", "Setting QA strategy and standards, and leading and mentoring QA teams."], "jobs": [["QA project lead and mobile QA automation engineer", "BuzzFeed", "2017 — 2026"], ["Senior mobile QA analyst", "BuzzFeed", "2015 — 2017"], ["Senior QA analyst", "Open English", "2013 — 2014"]]},
-  {"id": "deveshe-dutt", "group": "featured", "name": "Deveshe", "title": "Enterprise account manager", "city": "Goa", "country": "India", "photo": "../photos/deveshe-dutt.jpg", "badge": "12 years at PowerToFly", "skills": ["Enterprise accounts", "B2B sales", "Account expansion"], "trust": 3, "years": "11+", "about": "Deveshe has spent more than 11 years driving revenue growth across sales, business development and strategic account management, six of them carrying a quota. She sells consultatively: she starts with what a company is trying to achieve, then builds the partnership that gets them there.", "helps": ["Managing and growing enterprise accounts, from kick-off to renewal.", "Running consultative B2B sales cycles and carrying a quota.", "Building relationships with executives and HR and talent leaders.", "Finding expansion opportunities inside existing accounts.", "Writing clear pitches, proposals and client-facing content."], "jobs": [["Account manager and account executive", "PowerToFly", "2018 — 2025"], ["Business development", "PowerToFly", "2016 — 2018"], ["Talent manager", "PowerToFly", "2014 — 2016"]]},
+  {"id": "elizabeth-grillo", "line": "Led mobile app testing at BuzzFeed and built AI agents that write the tests.", "group": "featured", "name": "Elizabeth", "title": "Senior QA automation engineer", "city": "Buenos Aires", "country": "Argentina", "photo": "../photos/elizabeth-grillo.jpg", "badge": "Claude certified", "skills": ["Agentic AI", "Test automation", "Appium"], "trust": 3, "years": "20+", "about": "Elizabeth has spent more than 20 years in software quality, and the last five have focused on mobile test automation. At BuzzFeed, she led QA strategy and automation for apps like Tasty and Island, and built AI agent workflows that map an app's elements and write its automated tests.", "helps": ["Bringing AI agents into QA, including element mapping and automated test generation.", "Applying Claude in real workflows, with prompt engineering, evaluation of AI outputs and responsible AI practices.", "Building and maintaining automated test suites for native iOS and Android apps.", "Integrating automated tests into CI/CD pipelines and keeping them stable.", "Setting QA strategy and standards, and leading and mentoring QA teams."], "jobs": [["QA project lead and mobile QA automation engineer", "BuzzFeed", "2017 — 2026"], ["Senior mobile QA analyst", "BuzzFeed", "2015 — 2017"], ["Senior QA analyst", "Open English", "2013 — 2014"]]},
+  {"id": "deveshe-dutt", "line": "Managed enterprise accounts at PowerToFly and knows hiring from both sides.", "group": "featured", "name": "Deveshe", "title": "Enterprise account manager", "city": "Goa", "country": "India", "photo": "../photos/deveshe-dutt.jpg", "badge": "12 years at PowerToFly", "skills": ["Enterprise accounts", "B2B sales", "Account expansion"], "trust": 3, "years": "11+", "about": "Deveshe has spent more than 11 years driving revenue growth across sales, business development and strategic account management, six of them carrying a quota. She sells consultatively: she starts with what a company is trying to achieve, then builds the partnership that gets them there.", "helps": ["Managing and growing enterprise accounts, from kick-off to renewal.", "Running consultative B2B sales cycles and carrying a quota.", "Building relationships with executives and HR and talent leaders.", "Finding expansion opportunities inside existing accounts.", "Writing clear pitches, proposals and client-facing content."], "jobs": [["Account manager and account executive", "PowerToFly", "2018 — 2025"], ["Business development", "PowerToFly", "2016 — 2018"], ["Talent manager", "PowerToFly", "2014 — 2016"]]},
   /* FEATURED · INVENTED PLACEHOLDERS, the same four as on claude-certified/. Replace or delete before launch. */
-  {"id": "amara-o", "group": "featured", "name": "Amara", "title": "AI product manager", "city": "Lagos", "country": "Nigeria", "photo": "../photos/06.black-lady-etty-fidele-AzVexpHvuKY-unsplash.jpg", "badge": "Claude certified", "skills": ["AI product strategy", "AI evaluation", "Roadmapping"], "trust": 3, "years": 9, "about": "Amara has spent nine years building products for customers across Africa and Europe, and the last three bringing AI features from idea to launch. The focus is always the same: find the job people need done, then decide whether AI is the right way to do it.", "helps": ["Deciding where AI will and won't help your product.", "Writing product requirements for Claude-powered features.", "Setting up evaluations that define what good output looks like.", "Running discovery with users before anything gets built."], "jobs": [["Senior AI product manager", "Pan-African fintech company", "2023 — 2026"], ["Product manager", "Mobile payments startup", "2019 — 2023"], ["Associate product manager", "E-commerce marketplace", "2017 — 2019"]]},
-  {"id": "dev-r", "group": "featured", "name": "Dev", "title": "AI engineer", "city": "Bengaluru", "country": "India", "photo": "../photos/07.indian-man-harps-joseph-tAvpDE7fXgY-unsplash.jpg", "badge": "Claude certified", "skills": ["Claude API", "Agentic AI", "Python"], "trust": 3, "years": 8, "about": "Dev has eight years of backend engineering behind a current focus on applications built with Claude. That includes retrieval systems, tool use and agents that have to hold up in production, not only in a demo.", "helps": ["Building applications and agents on the Claude API.", "Connecting Claude to internal tools and data with MCP.", "Designing retrieval that returns the right context.", "Testing, monitoring and controlling the cost of AI systems."], "jobs": [["Senior AI engineer", "Enterprise software company", "2023 — 2026"], ["Senior backend engineer", "Logistics platform", "2020 — 2023"], ["Software engineer", "IT services firm", "2018 — 2020"]]},
-  {"id": "anya-l", "group": "featured", "name": "Anya", "title": "Solutions architect", "city": "Warsaw", "country": "Poland", "photo": "../photos/12.european-lady-city-hive-Exp0ETFrQng-unsplash.jpg", "badge": "Claude certified", "skills": ["Solution design", "Claude integrations", "AWS"], "trust": 3, "years": 11, "about": "Anya has spent eleven years helping companies turn business needs into systems that work, most recently in banking and insurance. Regulated industries taught Anya to treat security and compliance as design inputs from day one.", "helps": ["Designing how Claude fits into your existing systems.", "Moving AI pilots into production.", "Preparing AI projects for security and compliance review.", "Running workshops that align business and technical teams."], "jobs": [["Lead solutions architect", "European insurance group", "2022 — 2026"], ["Solutions architect", "Cloud consultancy", "2018 — 2022"], ["Systems engineer", "Retail bank", "2015 — 2018"]]},
-  {"id": "rafael-m", "group": "featured", "name": "Rafael", "title": "Enterprise AI architect", "city": "Mexico City", "country": "Mexico", "photo": "../photos/13.latino-old-man-christian-buehner-h0_elok-uKI-unsplash.jpg", "badge": "Claude certified", "skills": ["AI governance", "Agentic AI", "Multi-agent systems"], "trust": 3, "years": 22, "about": "Rafael has led enterprise technology programs for more than two decades, across telecoms, retail and financial services. The last four years have gone to AI: where it belongs in a large organization, who owns it and how to keep it safe at scale.", "helps": ["Setting an enterprise AI architecture and roadmap.", "Designing multi-agent systems for complex workflows.", "Building AI governance that teams can actually follow.", "Advising executives on AI investment and risk."], "jobs": [["Enterprise AI architect", "Multinational retail group", "2022 — 2026"], ["Chief architect", "Telecoms operator", "2015 — 2022"], ["Senior IT architect", "Financial services firm", "2004 — 2015"]]},
-  /* EVERYONE ELSE · SAMPLE DATA, not real people. Anonymised: no name, no photo. */
-  {"id": "aiml-1", "group": "aiml", "title": "Senior machine learning engineer", "city": "Bengaluru", "country": "India", "skills": ["PyTorch", "RAG", "LLMs"], "trust": 2, "years": 9, "rate": "$95/hr", "about": "Ships production LLM features end-to-end: retrieval, fine-tuning, and eval pipelines."},
-  {"id": "aiml-2", "group": "aiml", "title": "NLP engineer", "city": "Singapore", "country": "Singapore", "skills": ["NLP", "Transformers", "PyTorch"], "trust": 2, "years": 7, "rate": "$100/hr", "about": "Fine-tunes and serves language models: tokenization, training, and latency work."},
-  {"id": "aiml-3", "group": "aiml", "title": "Computer vision engineer", "city": "Mexico City", "country": "Mexico", "skills": ["Computer vision", "ONNX", "Edge ML"], "trust": 2, "years": 7, "rate": "$92/hr", "about": "Real-time vision models on-device: data pipeline through quantized deploy."},
-  {"id": "data-1", "group": "data", "title": "Data engineer", "city": "Barcelona", "country": "Spain", "skills": ["Spark", "Airflow", "dbt"], "trust": 2, "years": 8, "rate": "$102/hr", "about": "Builds batch and streaming pipelines that keep analytics and ML fed with clean data."},
-  {"id": "data-2", "group": "data", "title": "Data engineer", "city": "Chicago", "country": "United States", "skills": ["SQL", "Snowflake", "Airflow"], "trust": 2, "years": 6, "rate": "$98/hr", "about": "Owns ingestion, feature pipelines, and the warehouse teams build every metric on."},
-  {"id": "data-3", "group": "data", "title": "Senior data engineer, streaming", "city": "Accra", "country": "Ghana", "skills": ["Kafka", "Spark", "Flink"], "trust": 2, "years": 6, "rate": "$88/hr", "about": "Real-time event pipelines at scale: the plumbing behind live dashboards and models."},
-  {"id": "data-4", "group": "data", "title": "Data architect", "city": "Berlin", "country": "Germany", "skills": ["Lakehouse", "dbt", "Modeling"], "trust": 2, "years": 11, "rate": "$110/hr", "about": "Designs the warehouse and lakehouse models that keep data trustworthy as you scale."},
-  {"id": "data-5", "group": "data", "title": "Data platform architect", "city": "Bogotá", "country": "Colombia", "skills": ["Warehousing", "dbt", "APIs"], "trust": 2, "years": 7, "rate": "$98/hr", "about": "Blueprints the data platform other teams build on: warehousing, contracts, and APIs."},
-  {"id": "data-6", "group": "data", "title": "Data architect", "city": "Amsterdam", "country": "Netherlands", "skills": ["Snowflake", "Modeling", "Cost"], "trust": 2, "years": 9, "rate": "$112/hr", "about": "Modeling, storage strategy, and cost — the structure under a healthy data platform."},
-  {"id": "data-7", "group": "data", "title": "Analytics lead", "city": "London", "country": "United Kingdom", "skills": ["BI", "SQL", "Experimentation"], "trust": 2, "years": 9, "rate": "$108/hr", "about": "Turns product questions into decisions: experiment design, metrics, and the story behind them."},
-  {"id": "data-8", "group": "data", "title": "BI analyst", "city": "Dubai", "country": "United Arab Emirates", "skills": ["Looker", "Dashboards", "SQL"], "trust": 2, "years": 6, "rate": "$78/hr", "about": "Builds the dashboards and self-serve reporting a team actually checks every morning."},
-  {"id": "data-9", "group": "data", "title": "Analytics engineer", "city": "Toronto", "country": "Canada", "skills": ["dbt", "SQL", "Metrics"], "trust": 2, "years": 5, "rate": "$88/hr", "about": "Owns the semantic layer: clean, tested metrics everyone can trust and reuse."},
-  {"id": "data-10", "group": "data", "title": "Data governance lead", "city": "Lima", "country": "Peru", "skills": ["Quality", "Lineage", "Policy"], "trust": 2, "years": 8, "rate": "$72/hr", "about": "Sets the guidelines, lineage, and quality gates that keep data compliant and usable."},
-  {"id": "data-11", "group": "data", "title": "Data quality specialist", "city": "Casablanca", "country": "Morocco", "skills": ["Cataloguing", "QA", "Taxonomy"], "trust": 2, "years": 5, "rate": "$68/hr", "about": "Cataloguing, validation, and the taxonomies your training and reporting data depend on."},
-  {"id": "data-12", "group": "data", "title": "Data steward", "city": "Madrid", "country": "Spain", "skills": ["MDM", "Lineage", "Compliance"], "trust": 2, "years": 9, "rate": "$76/hr", "about": "Owns definitions and access across teams: one source of truth, documented and enforced."},
-  {"id": "software-1", "group": "software", "title": "Software engineer", "city": "Atlanta", "country": "United States", "skills": ["TypeScript", "APIs", "Agents"], "trust": 2, "years": 6, "rate": "$90/hr", "about": "Full-stack engineer shipping reliable services and agentic features into production."},
-  {"id": "software-2", "group": "software", "title": "Frontend engineer", "city": "Stockholm", "country": "Sweden", "skills": ["React", "Design systems", "a11y"], "trust": 2, "years": 8, "rate": "$100/hr", "about": "Builds accessible, fast interfaces and the design systems that keep them consistent."},
-  {"id": "software-3", "group": "software", "title": "Staff software engineer", "city": "Madrid", "country": "Spain", "skills": ["Architecture", "Go", "Scaling"], "trust": 2, "years": 18, "rate": "$175/hr", "about": "Architecture and scaling for high-traffic systems — and mentoring the team that runs them."},
-  {"id": "cloud-1", "group": "cloud", "title": "MLOps engineer", "city": "Lisbon", "country": "Portugal", "skills": ["Kubernetes", "Terraform", "MLflow"], "trust": 2, "years": 10, "rate": "$115/hr", "about": "Builds the infrastructure that keeps services and models live: CI/CD and cost control."},
-  {"id": "cloud-2", "group": "cloud", "title": "Infrastructure engineer", "city": "Dublin", "country": "Ireland", "skills": ["GPUs", "Terraform", "CI/CD"], "trust": 2, "years": 8, "rate": "$110/hr", "about": "GPU orchestration and CI/CD — keeps training and inference fast and affordable."},
-  {"id": "cloud-3", "group": "cloud", "title": "DevOps engineer", "city": "Austin", "country": "United States", "skills": ["Kubernetes", "IaC", "Observability"], "trust": 2, "years": 6, "rate": "$90/hr", "about": "Kubernetes, observability, and IaC — the reliable platform your team ships on."},
-  {"id": "security-1", "group": "security", "title": "Red team security engineer", "city": "Prague", "country": "Czechia", "skills": ["Pentesting", "Threat modeling", "AppSec"], "trust": 2, "years": 7, "rate": "$92/hr", "about": "Adversarial testing and threat modeling — finds the failure modes before attackers do."},
-  {"id": "security-2", "group": "security", "title": "Application security engineer", "city": "Berlin", "country": "Germany", "skills": ["AppSec", "SAST", "Cloud sec"], "trust": 2, "years": 8, "rate": "$98/hr", "about": "AppSec, SAST, and cloud hardening baked into how your team ships, not bolted on after."},
-  {"id": "security-3", "group": "security", "title": "Security detection analyst", "city": "Nairobi", "country": "Kenya", "skills": ["SIEM", "Threat hunting", "IR"], "trust": 2, "years": 7, "rate": "$85/hr", "about": "Threat hunting, SIEM, and incident response — eyes on your systems around the clock."},
-  {"id": "product-1", "group": "product", "title": "AI product manager", "city": "Lagos", "country": "Nigeria", "skills": ["Product strategy", "Evals", "Roadmap"], "trust": 2, "years": 8, "rate": "$105/hr", "about": "Takes AI products from prototype to launch: scoping, evals, and the cross-functional glue."},
-  {"id": "product-2", "group": "product", "title": "Product manager, AI", "city": "Mexico City", "country": "Mexico", "skills": ["Discovery", "Research", "Roadmap"], "trust": 2, "years": 7, "rate": "$94/hr", "about": "Discovery, prototyping, and research — validates fast and ships what tests well."},
-  {"id": "product-3", "group": "product", "title": "Group product manager", "city": "New York", "country": "United States", "skills": ["Platform", "APIs", "Strategy"], "trust": 2, "years": 16, "rate": "$170/hr", "about": "Sets product direction for AI platforms: strategy, APIs, and the teams that deliver them."},
-  {"id": "sales-1", "group": "sales", "title": "Sales development representative", "city": "Manila", "country": "Philippines", "skills": ["Outbound", "Qualification", "CRM"], "trust": 2, "years": 4, "rate": "$45/hr", "about": "Builds pipeline from a cold list: sequencing, qualification, and booked meetings that hold."},
-  {"id": "sales-2", "group": "sales", "title": "Account executive", "city": "Austin", "country": "United States", "skills": ["Mid-market", "Discovery", "Closing"], "trust": 2, "years": 7, "rate": "$75/hr", "about": "Owns mid-market deals end-to-end: discovery, multi-threading, and close."},
-  {"id": "sales-3", "group": "sales", "title": "VP of sales", "city": "São Paulo", "country": "Brazil", "skills": ["Forecasting", "Coaching", "GTM"], "trust": 2, "years": 14, "rate": "$140/hr", "about": "Hires and coaches the team, sets the forecast, and fixes the motion that is leaking."},
-  {"id": "leadership-1", "group": "leadership", "title": "Fractional CFO", "city": "Toronto", "country": "Canada", "skills": ["Fractional", "Modeling", "Board"], "trust": 2, "years": 19, "rate": "$210/hr", "about": "Part-time finance leadership: model, runway, and the numbers a board will believe."},
-  {"id": "leadership-2", "group": "leadership", "title": "Chief AI officer", "city": "London", "country": "United Kingdom", "skills": ["Strategy", "Governance", "Exec"], "trust": 2, "years": 17, "rate": "$240/hr", "about": "Owns the AI agenda at exec level: where it pays off, who governs it, and what you stop doing."},
-  {"id": "leadership-3", "group": "leadership", "title": "AI transformation consultant", "city": "Bengaluru", "country": "India", "skills": ["Adoption", "Operating model", "Change"], "trust": 2, "years": 12, "rate": "$165/hr", "about": "Takes AI from pilot to operating model: process redesign, adoption, and change management."},
-  {"id": "leadership-4", "group": "leadership", "title": "Fractional CTO", "city": "Amsterdam", "country": "Netherlands", "skills": ["Fractional", "Architecture", "Vendors"], "trust": 2, "years": 21, "rate": "$225/hr", "about": "Technology leadership on a part-time basis: architecture, vendors, and the build-or-buy call."},
-  {"id": "leadership-5", "group": "leadership", "title": "Chief operating officer", "city": "Nairobi", "country": "Kenya", "skills": ["Operations", "Hiring", "Metrics"], "trust": 2, "years": 15, "rate": "$180/hr", "about": "Runs the operating cadence: hiring plan, metrics, and the systems that keep delivery honest."},
-  {"id": "domain-1", "group": "domain", "title": "AI strategy advisor", "city": "Paris", "country": "France", "skills": ["AI strategy", "Governance", "Enablement"], "trust": 2, "years": 14, "rate": "$180/hr", "about": "Stands up AI functions for scaling companies: strategy, governance, and enablement."},
-  {"id": "domain-2", "group": "domain", "title": "Healthcare AI specialist", "city": "São Paulo", "country": "Brazil", "skills": ["Clinical NLP", "Compliance", "QA"], "trust": 2, "years": 9, "rate": "$95/hr", "about": "Clinical domain expert who keeps medical AI accurate, compliant, and safe to ship."},
-  {"id": "domain-3", "group": "domain", "title": "Fintech domain expert", "city": "Accra", "country": "Ghana", "skills": ["Risk", "Payments", "Model review"], "trust": 2, "years": 5, "rate": "$85/hr", "about": "Payments and risk specialist who reviews models and data for a regulated industry."}
+  {"id": "amara-o", "line": "Took six AI features from idea to launch, with customers in four countries.", "group": "featured", "name": "Amara", "title": "AI product manager", "city": "Lagos", "country": "Nigeria", "photo": "../photos/06.black-lady-etty-fidele-AzVexpHvuKY-unsplash.jpg", "badge": "Claude certified", "skills": ["AI product strategy", "AI evaluation", "Roadmapping"], "trust": 3, "years": 9, "about": "Amara has spent nine years building products for customers across Africa and Europe, and the last three bringing AI features from idea to launch. The focus is always the same: find the job people need done, then decide whether AI is the right way to do it.", "helps": ["Deciding where AI will and won't help your product.", "Writing product requirements for Claude-powered features.", "Setting up evaluations that define what good output looks like.", "Running discovery with users before anything gets built."], "jobs": [["Senior AI product manager", "Pan-African fintech company", "2023 — 2026"], ["Product manager", "Mobile payments startup", "2019 — 2023"], ["Associate product manager", "E-commerce marketplace", "2017 — 2019"]]},
+  {"id": "dev-r", "line": "Built five AI agents now running in production, and mentors engineers on AI.", "group": "featured", "name": "Dev", "title": "AI engineer", "city": "Bengaluru", "country": "India", "photo": "../photos/07.indian-man-harps-joseph-tAvpDE7fXgY-unsplash.jpg", "badge": "Claude certified", "skills": ["Claude API", "Agentic AI", "Python"], "trust": 3, "years": 8, "about": "Dev has eight years of backend engineering behind a current focus on applications built with Claude. That includes retrieval systems, tool use and agents that have to hold up in production, not only in a demo.", "helps": ["Building applications and agents on the Claude API.", "Connecting Claude to internal tools and data with MCP.", "Designing retrieval that returns the right context.", "Testing, monitoring and controlling the cost of AI systems."], "jobs": [["Senior AI engineer", "Enterprise software company", "2023 — 2026"], ["Senior backend engineer", "Logistics platform", "2020 — 2023"], ["Software engineer", "IT services firm", "2018 — 2020"]]},
+  {"id": "anya-l", "line": "Gets AI pilots through security review and into production.", "group": "featured", "name": "Anya", "title": "Solutions architect", "city": "Warsaw", "country": "Poland", "photo": "../photos/12.european-lady-city-hive-Exp0ETFrQng-unsplash.jpg", "badge": "Claude certified", "skills": ["Solution design", "Claude integrations", "AWS"], "trust": 3, "years": 11, "about": "Anya has spent eleven years helping companies turn business needs into systems that work, most recently in banking and insurance. Regulated industries taught Anya to treat security and compliance as design inputs from day one.", "helps": ["Designing how Claude fits into your existing systems.", "Moving AI pilots into production.", "Preparing AI projects for security and compliance review.", "Running workshops that align business and technical teams."], "jobs": [["Lead solutions architect", "European insurance group", "2022 — 2026"], ["Solutions architect", "Cloud consultancy", "2018 — 2022"], ["Systems engineer", "Retail bank", "2015 — 2018"]]},
+  {"id": "rafael-m", "line": "Led nine company-wide AI programs and the governance behind them.", "group": "featured", "name": "Rafael", "title": "Enterprise AI architect", "city": "Mexico City", "country": "Mexico", "photo": "../photos/13.latino-old-man-christian-buehner-h0_elok-uKI-unsplash.jpg", "badge": "Claude certified", "skills": ["AI governance", "Agentic AI", "Multi-agent systems"], "trust": 3, "years": 22, "about": "Rafael has led enterprise technology programs for more than two decades, across telecoms, retail and financial services. The last four years have gone to AI: where it belongs in a large organization, who owns it and how to keep it safe at scale.", "helps": ["Setting an enterprise AI architecture and roadmap.", "Designing multi-agent systems for complex workflows.", "Building AI governance that teams can actually follow.", "Advising executives on AI investment and risk."], "jobs": [["Enterprise AI architect", "Multinational retail group", "2022 — 2026"], ["Chief architect", "Telecoms operator", "2015 — 2022"], ["Senior IT architect", "Financial services firm", "2004 — 2015"]]},
+  /* EVERYONE ELSE · SAMPLE DATA, not real people. Anonymised: no name, blurred stand-in photo. */
+  {"id": "aiml-1", "photo": "../photos/blurred/01.jpg", "group": "aiml", "title": "Senior machine learning engineer", "city": "Bengaluru", "country": "India", "skills": ["PyTorch", "RAG", "LLMs"], "trust": 2, "years": 9, "rate": "$95/hr", "line": "Ships production LLM features end-to-end: retrieval, fine-tuning, and eval pipelines.", "why": ["Took a customer-facing assistant from prototype to production.", "Builds the test sets that decide whether a model is ready to ship.", "Mentors engineers who are new to working with LLMs."]},
+  {"id": "aiml-2", "photo": "../photos/blurred/02.jpg", "group": "aiml", "title": "NLP engineer", "city": "Singapore", "country": "Singapore", "skills": ["NLP", "Transformers", "PyTorch"], "trust": 2, "years": 7, "rate": "$100/hr", "line": "Fine-tunes and serves language models: tokenization, training, and latency work.", "why": ["Trained language models for products used in several languages.", "Cut response times so models could run inside a live product.", "Works with product teams to turn vague requests into testable goals."]},
+  {"id": "aiml-3", "photo": "../photos/blurred/03.jpg", "group": "aiml", "title": "Computer vision engineer", "city": "Mexico City", "country": "Mexico", "skills": ["Computer vision", "ONNX", "Edge ML"], "trust": 2, "years": 7, "rate": "$92/hr", "line": "Real-time vision models on-device: data pipeline through quantized deploy.", "why": ["Shipped vision models that run on small devices without a connection.", "Set up the labeling process behind the training data.", "Tests models in real conditions, not only in the lab."]},
+  {"id": "data-1", "photo": "../photos/blurred/04.jpg", "group": "data", "title": "Data engineer", "city": "Barcelona", "country": "Spain", "skills": ["Spark", "Airflow", "dbt"], "trust": 2, "years": 8, "rate": "$102/hr", "line": "Builds batch and streaming pipelines that keep analytics and ML fed with clean data.", "why": ["Moved nightly batch jobs to near real-time pipelines.", "Added data checks that catch problems before reports break.", "Supports analysts and ML teams from the same platform."]},
+  {"id": "data-2", "photo": "../photos/blurred/05.jpg", "group": "data", "title": "Data engineer", "city": "Chicago", "country": "United States", "skills": ["SQL", "Snowflake", "Airflow"], "trust": 2, "years": 6, "rate": "$98/hr", "line": "Owns ingestion, feature pipelines, and the warehouse teams build every metric on.", "why": ["Rebuilt a warehouse that had outgrown its original design.", "Documents every key table so new teammates can find their way.", "Works directly with finance and product teams on shared metrics."]},
+  {"id": "data-3", "photo": "../photos/blurred/06.jpg", "group": "data", "title": "Senior data engineer, streaming", "city": "Accra", "country": "Ghana", "skills": ["Kafka", "Spark", "Flink"], "trust": 2, "years": 6, "rate": "$88/hr", "line": "Real-time event pipelines at scale: the plumbing behind live dashboards and models.", "why": ["Runs event pipelines that have to stay up around the clock.", "Led the move from a legacy queue to a modern streaming setup.", "On call for the systems behind live dashboards."]},
+  {"id": "data-4", "photo": "../photos/blurred/07.jpg", "group": "data", "title": "Data architect", "city": "Berlin", "country": "Germany", "skills": ["Lakehouse", "dbt", "Modeling"], "trust": 2, "years": 11, "rate": "$110/hr", "line": "Designs the warehouse and lakehouse models that keep data trustworthy as you scale.", "why": ["Designed a data model shared by several business units.", "Guided a phased migration with no reporting downtime.", "Reviews designs for other data teams."]},
+  {"id": "data-5", "photo": "../photos/blurred/08.jpg", "group": "data", "title": "Data platform architect", "city": "Bogotá", "country": "Colombia", "skills": ["Warehousing", "dbt", "APIs"], "trust": 2, "years": 7, "rate": "$98/hr", "line": "Blueprints the data platform other teams build on: warehousing, contracts, and APIs.", "why": ["Set up data contracts between engineering and analytics.", "Opened up the platform so teams can build without waiting.", "Works in English and Spanish."]},
+  {"id": "data-6", "photo": "../photos/blurred/09.jpg", "group": "data", "title": "Data architect", "city": "Amsterdam", "country": "Netherlands", "skills": ["Snowflake", "Modeling", "Cost"], "trust": 2, "years": 9, "rate": "$112/hr", "line": "Modeling, storage strategy, and cost — the structure under a healthy data platform.", "why": ["Reduced storage and compute costs without losing history.", "Designed access rules for sensitive records.", "Explains trade-offs clearly to non-technical leaders."]},
+  {"id": "data-7", "photo": "../photos/blurred/10.jpg", "group": "data", "title": "Analytics lead", "city": "London", "country": "United Kingdom", "skills": ["BI", "SQL", "Experimentation"], "trust": 2, "years": 9, "rate": "$108/hr", "line": "Turns product questions into decisions: experiment design, metrics, and the story behind them.", "why": ["Runs the experiment program for a subscription product.", "Leads a small team of analysts.", "Presents findings to leadership every month."]},
+  {"id": "data-8", "photo": "../photos/blurred/11.jpg", "group": "data", "title": "BI analyst", "city": "Dubai", "country": "United Arab Emirates", "skills": ["Looker", "Dashboards", "SQL"], "trust": 2, "years": 6, "rate": "$78/hr", "line": "Builds the dashboards and self-serve reporting a team actually checks every morning.", "why": ["Replaced manual spreadsheets with self-serve dashboards.", "Trains teams to answer their own data questions.", "Tracks daily operations across several regions."]},
+  {"id": "data-9", "photo": "../photos/blurred/12.jpg", "group": "data", "title": "Analytics engineer", "city": "Toronto", "country": "Canada", "skills": ["dbt", "SQL", "Metrics"], "trust": 2, "years": 5, "rate": "$88/hr", "line": "Owns the semantic layer: clean, tested metrics everyone can trust and reuse.", "why": ["Built one set of tested definitions for company metrics.", "Added automated tests to every data model.", "Pairs with analysts to clean up old queries."]},
+  {"id": "data-10", "photo": "../photos/blurred/13.jpg", "group": "data", "title": "Data governance lead", "city": "Lima", "country": "Peru", "skills": ["Quality", "Lineage", "Policy"], "trust": 2, "years": 8, "rate": "$72/hr", "line": "Sets the guidelines, lineage, and quality gates that keep data compliant and usable.", "why": ["Introduced data ownership across departments.", "Prepares teams for audits and regulator questions.", "Wrote the data quality standards other teams follow."]},
+  {"id": "data-11", "photo": "../photos/blurred/14.jpg", "group": "data", "title": "Data quality specialist", "city": "Casablanca", "country": "Morocco", "skills": ["Cataloguing", "QA", "Taxonomy"], "trust": 2, "years": 5, "rate": "$68/hr", "line": "Cataloguing, validation, and the taxonomies your training and reporting data depend on.", "why": ["Built a catalog that helps teams find and trust data.", "Designed the labeling guidelines for training data.", "Runs regular quality reviews with business teams."]},
+  {"id": "data-12", "photo": "../photos/blurred/15.jpg", "group": "data", "title": "Data steward", "city": "Madrid", "country": "Spain", "skills": ["MDM", "Lineage", "Compliance"], "trust": 2, "years": 9, "rate": "$76/hr", "line": "Owns definitions and access across teams: one source of truth, documented and enforced.", "why": ["Settled conflicting definitions between departments.", "Manages who can see sensitive data, and why.", "Keeps documentation current as systems change."]},
+  {"id": "software-1", "photo": "../photos/blurred/16.jpg", "group": "software", "title": "Software engineer", "city": "Atlanta", "country": "United States", "skills": ["TypeScript", "APIs", "Agents"], "trust": 2, "years": 6, "rate": "$90/hr", "line": "Full-stack engineer shipping reliable services and agentic features into production.", "why": ["Shipped agent features that customers use every day.", "Owns services from design to on-call support.", "Comfortable across the front end, back end and APIs."]},
+  {"id": "software-2", "photo": "../photos/blurred/17.jpg", "group": "software", "title": "Frontend engineer", "city": "Stockholm", "country": "Sweden", "skills": ["React", "Design systems", "a11y"], "trust": 2, "years": 8, "rate": "$100/hr", "line": "Builds accessible, fast interfaces and the design systems that keep them consistent.", "why": ["Built a design system used by several product teams.", "Brought key customer journeys up to accessibility standards.", "Works closely with designers from the first sketch."]},
+  {"id": "software-3", "photo": "../photos/blurred/18.jpg", "group": "software", "title": "Staff software engineer", "city": "Madrid", "country": "Spain", "skills": ["Architecture", "Go", "Scaling"], "trust": 2, "years": 18, "rate": "$175/hr", "line": "Architecture and scaling for high-traffic systems — and mentoring the team that runs them.", "why": ["Led the redesign of a system under heavy traffic.", "Sets technical direction across several teams.", "Coaches senior engineers toward staff-level roles."]},
+  {"id": "cloud-1", "photo": "../photos/blurred/19.jpg", "group": "cloud", "title": "MLOps engineer", "city": "Lisbon", "country": "Portugal", "skills": ["Kubernetes", "Terraform", "MLflow"], "trust": 2, "years": 10, "rate": "$115/hr", "line": "Builds the infrastructure that keeps services and models live: CI/CD and cost control.", "why": ["Built the release process for models and services.", "Set up monitoring that flags model problems early.", "Brought cloud spending under control as usage grew."]},
+  {"id": "cloud-2", "photo": "../photos/blurred/20.jpg", "group": "cloud", "title": "Infrastructure engineer", "city": "Dublin", "country": "Ireland", "skills": ["GPUs", "Terraform", "CI/CD"], "trust": 2, "years": 8, "rate": "$110/hr", "line": "GPU orchestration and CI/CD — keeps training and inference fast and affordable.", "why": ["Manages shared GPU capacity for research and product teams.", "Automated environment setup, so new projects start in hours.", "Tracks training costs team by team."]},
+  {"id": "cloud-3", "photo": "../photos/blurred/21.jpg", "group": "cloud", "title": "DevOps engineer", "city": "Austin", "country": "United States", "skills": ["Kubernetes", "IaC", "Observability"], "trust": 2, "years": 6, "rate": "$90/hr", "line": "Kubernetes, observability, and IaC — the reliable platform your team ships on.", "why": ["Runs the platform that product teams deploy on.", "Introduced alerts that focus on what customers notice.", "Leads blameless reviews after incidents."]},
+  {"id": "security-1", "photo": "../photos/blurred/22.jpg", "group": "security", "title": "Red team security engineer", "city": "Prague", "country": "Czechia", "skills": ["Pentesting", "Threat modeling", "AppSec"], "trust": 2, "years": 7, "rate": "$92/hr", "line": "Adversarial testing and threat modeling — finds the failure modes before attackers do.", "why": ["Runs attack simulations against live systems.", "Turns findings into fixes that developers can act on.", "Tests AI features for prompt injection and data leaks."]},
+  {"id": "security-2", "photo": "../photos/blurred/23.jpg", "group": "security", "title": "Application security engineer", "city": "Berlin", "country": "Germany", "skills": ["AppSec", "SAST", "Cloud sec"], "trust": 2, "years": 8, "rate": "$98/hr", "line": "AppSec, SAST, and cloud hardening baked into how your team ships, not bolted on after.", "why": ["Added security checks to the everyday release process.", "Trains developers to spot common risks early.", "Led the cloud hardening work before a major audit."]},
+  {"id": "security-3", "photo": "../photos/blurred/24.jpg", "group": "security", "title": "Security detection analyst", "city": "Nairobi", "country": "Kenya", "skills": ["SIEM", "Threat hunting", "IR"], "trust": 2, "years": 7, "rate": "$85/hr", "line": "Threat hunting, SIEM, and incident response — eyes on your systems around the clock.", "why": ["Investigates alerts and leads the first response.", "Cut false alarms by rewriting detection rules.", "Writes the playbooks the wider team follows."]},
+  {"id": "product-1", "photo": "../photos/blurred/25.jpg", "group": "product", "title": "AI product manager", "city": "Lagos", "country": "Nigeria", "skills": ["Product strategy", "Evals", "Roadmap"], "trust": 2, "years": 8, "rate": "$105/hr", "line": "Takes AI products from prototype to launch: scoping, evals, and the cross-functional glue.", "why": ["Launched AI features with clear quality bars.", "Interviews users before anything gets built.", "Keeps engineering, design and legal moving together."]},
+  {"id": "product-2", "photo": "../photos/blurred/26.jpg", "group": "product", "title": "Product manager, AI", "city": "Mexico City", "country": "Mexico", "skills": ["Discovery", "Research", "Roadmap"], "trust": 2, "years": 7, "rate": "$94/hr", "line": "Discovery, prototyping, and research — validates fast and ships what tests well.", "why": ["Tests ideas with prototypes before committing engineers.", "Runs research with users in two languages.", "Dropped features that did not test well, and can show why."]},
+  {"id": "product-3", "photo": "../photos/blurred/27.jpg", "group": "product", "title": "Group product manager", "city": "New York", "country": "United States", "skills": ["Platform", "APIs", "Strategy"], "trust": 2, "years": 16, "rate": "$170/hr", "line": "Sets product direction for AI platforms: strategy, APIs, and the teams that deliver them.", "why": ["Manages product managers across several AI products.", "Owns pricing and packaging decisions for a platform.", "Presents strategy to executives and customers."]},
+  {"id": "sales-1", "photo": "../photos/blurred/28.jpg", "group": "sales", "title": "Sales development representative", "city": "Manila", "country": "Philippines", "skills": ["Outbound", "Qualification", "CRM"], "trust": 2, "years": 4, "rate": "$45/hr", "line": "Builds pipeline from a cold list: sequencing, qualification, and booked meetings that hold.", "why": ["Opens conversations with senior buyers from a cold start.", "Tests and improves outreach messages every week.", "Keeps clean records, so handovers go smoothly."]},
+  {"id": "sales-2", "photo": "../photos/blurred/29.jpg", "group": "sales", "title": "Account executive", "city": "Austin", "country": "United States", "skills": ["Mid-market", "Discovery", "Closing"], "trust": 2, "years": 7, "rate": "$75/hr", "line": "Owns mid-market deals end-to-end: discovery, multi-threading, and close.", "why": ["Runs the full sales cycle, from first call to signature.", "Works with several decision-makers on every deal.", "Sells technical products in plain language."]},
+  {"id": "sales-3", "photo": "../photos/blurred/30.jpg", "group": "sales", "title": "VP of sales", "city": "São Paulo", "country": "Brazil", "skills": ["Forecasting", "Coaching", "GTM"], "trust": 2, "years": 14, "rate": "$140/hr", "line": "Hires and coaches the team, sets the forecast, and fixes the motion that is leaking.", "why": ["Built and coached regional sales teams.", "Introduced a forecast that leadership relies on.", "Works with marketing and product on go-to-market plans."]},
+  {"id": "leadership-1", "photo": "../photos/blurred/31.jpg", "group": "leadership", "title": "Fractional CFO", "city": "Toronto", "country": "Canada", "skills": ["Fractional", "Modeling", "Board"], "trust": 2, "years": 19, "rate": "$210/hr", "line": "Part-time finance leadership: model, runway, and the numbers a board will believe.", "why": ["Prepared companies for fundraising and board reviews.", "Built financial models that founders can run themselves.", "Available a few days a month, with a quick start."]},
+  {"id": "leadership-2", "photo": "../photos/blurred/32.jpg", "group": "leadership", "title": "Chief AI officer", "city": "London", "country": "United Kingdom", "skills": ["Strategy", "Governance", "Exec"], "trust": 2, "years": 17, "rate": "$240/hr", "line": "Owns the AI agenda at exec level: where it pays off, who governs it, and what you stop doing.", "why": ["Set the AI strategy for a regulated organization.", "Created the review process for new AI projects.", "Reports on AI results and risk to the board."]},
+  {"id": "leadership-3", "photo": "../photos/blurred/33.jpg", "group": "leadership", "title": "AI transformation consultant", "city": "Bengaluru", "country": "India", "skills": ["Adoption", "Operating model", "Change"], "trust": 2, "years": 12, "rate": "$165/hr", "line": "Takes AI from pilot to operating model: process redesign, adoption, and change management.", "why": ["Moved AI pilots into daily use across departments.", "Redesigned processes with the people who run them.", "Trains managers to lead teams through change."]},
+  {"id": "leadership-4", "photo": "../photos/blurred/34.jpg", "group": "leadership", "title": "Fractional CTO", "city": "Amsterdam", "country": "Netherlands", "skills": ["Fractional", "Architecture", "Vendors"], "trust": 2, "years": 21, "rate": "$225/hr", "line": "Technology leadership on a part-time basis: architecture, vendors, and the build-or-buy call.", "why": ["Advises on build-or-buy decisions and vendor contracts.", "Reviewed technology before mergers and acquisitions.", "Helps companies hire their first full-time technology leader."]},
+  {"id": "leadership-5", "photo": "../photos/blurred/35.jpg", "group": "leadership", "title": "Chief operating officer", "city": "Nairobi", "country": "Kenya", "skills": ["Operations", "Hiring", "Metrics"], "trust": 2, "years": 15, "rate": "$180/hr", "line": "Runs the operating cadence: hiring plan, metrics, and the systems that keep delivery honest.", "why": ["Set up the planning rhythm for a fast-growing company.", "Scaled customer operations across several countries.", "Turns company goals into clear plans for each team."]},
+  {"id": "domain-1", "photo": "../photos/blurred/36.jpg", "group": "domain", "title": "AI strategy advisor", "city": "Paris", "country": "France", "skills": ["AI strategy", "Governance", "Enablement"], "trust": 2, "years": 14, "rate": "$180/hr", "line": "Stands up AI functions for scaling companies: strategy, governance, and enablement.", "why": ["Helped leadership teams choose their first AI projects.", "Writes AI policies that staff can follow.", "Runs hands-on workshops for executives."]},
+  {"id": "domain-2", "photo": "../photos/blurred/37.jpg", "group": "domain", "title": "Healthcare AI specialist", "city": "São Paulo", "country": "Brazil", "skills": ["Clinical NLP", "Compliance", "QA"], "trust": 2, "years": 9, "rate": "$95/hr", "line": "Clinical domain expert who keeps medical AI accurate, compliant, and safe to ship.", "why": ["Reviews AI outputs for clinical accuracy.", "Translates between clinicians and engineers.", "Knows patient privacy rules from daily practice."]},
+  {"id": "domain-3", "photo": "../photos/blurred/38.jpg", "group": "domain", "title": "Fintech domain expert", "city": "Accra", "country": "Ghana", "skills": ["Risk", "Payments", "Model review"], "trust": 2, "years": 5, "rate": "$85/hr", "line": "Payments and risk specialist who reviews models and data for a regulated industry.", "why": ["Reviews fraud and credit models for fairness and accuracy.", "Knows payment regulations across several markets.", "Prepares documentation for regulators."]}
 ];
 
 /* ── Talent directory: cards, search, location, trust, modal ── */
@@ -517,6 +598,7 @@ var PEOPLE = [
   var searchWrap = clearBtn.closest('.ev-search-wrap');
   var empty = $('talEmpty'), count = $('talCount');
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9z"/><circle cx="12" cy="9" r="2.5"/></svg>';
+  var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM8.9 6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2H8.9V6zM18 20H6V10h12v10z"/></svg>';
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
   // check = we read the profile · video call = we spoke · heart = we know them
   var TRUST_ICON = {
@@ -535,9 +617,11 @@ var PEOPLE = [
   function chips(p) { return '<div class="sc-titles">' + p.skills.map(function (s) { return '<span class="sc-title-chip">' + esc(s) + '</span>'; }).join('') + '</div>'; }
   function card(p) {
     return '<div class="tal-card" data-id="' + p.id + '">' +
-      (p.photo ? '<div class="tal-card-photo" role="img" aria-label="' + esc(p.name) + '" style="background-image:url(\'' + p.photo + '\')"></div>' : '') +
-      '<div class="tal-card-body"><div class="tal-place">' + place(p) + '</div><div class="tal-card-name">' + esc(p.title) + '</div>' +
-      (p.badge ? '<span class="sc-badge sc-badge-green tal-badge">' + esc(p.badge) + '</span>' : '') + chips(p) +
+      (p.name ? '<div class="tal-card-photo" role="img" aria-label="' + esc(p.name) + '" style="background-image:url(\'' + p.photo + '\')"></div>' : '') +
+      '<div class="tal-card-body">' + (p.name ? '' : '<div class="tal-ring"><img src="' + p.photo + '" alt="Blurred photo" width="82" height="82" loading="lazy"></div>') +
+      '<div class="tal-place">' + place(p) + '</div><div class="tal-card-name">' + esc(p.title) + '</div>' +
+      '<div class="tal-card-role">' + esc(p.years) + ' years of experience</div>' +
+      (p.badge ? '<span class="sc-badge sc-badge-green tal-badge">' + esc(p.badge) + '</span>' : '') + '<p class="tal-card-sum">' + esc(p.line) + '</p>' + chips(p) +
       '<div class="tal-foot">' + trust(p.trust) + '<div class="tal-actions">' +
       '<button class="btn btn-sm" type="button" data-modal="talModal" data-want="intro">Request intro</button>' +
       '<button class="ev-row-link tal-more" type="button" data-modal="talModal" data-want="profile">See profile →</button>' +
@@ -573,7 +657,7 @@ var PEOPLE = [
       var visible = 0;
       [].forEach.call(sec.querySelectorAll('.tal-card'), function (c) {
         var p = byPerson[c.dataset.id];
-        var text = [p.name, p.title, p.city, p.country, p.badge].concat(p.skills).join(' ').toLowerCase();
+        var text = [p.name, p.title, p.city, p.country, p.badge, p.line].concat(p.skills).join(' ').toLowerCase();
         var ok = (!q || text.indexOf(q) !== -1) &&
                  (!l || (l.indexOf('r:') === 0 ? REGIONS[l.slice(2)].indexOf(p.country) !== -1 : p.country === l));
         c.classList.toggle('is-hidden', !ok);
@@ -592,63 +676,112 @@ var PEOPLE = [
   clearBtn.addEventListener('click', function () { search.value = ''; search.focus(); apply(); });
   apply();
 
-  /* ── Modal. `employer` is who is looking (null until they sign up or log in). Prototype:
-        kept in memory only and never sent, so a refresh signs you out. In production each
-        step logs: who (name, company, email) · person id · profile or intro · role hiring for. ── */
-  var modal = $('talModal'), employer = null, person = null, want = 'profile', login = false;
+  /* ── Modal. `employer` is the signed-in account (null until they sign up or log in). Prototype:
+        kept in memory only and never sent, so a refresh signs you out, and any password works. In
+        production, log every step: who (name, company, email) · person id · profile or intro · role. ── */
+  var modal = $('talModal'), employer = null, person = null, want = 'profile', asked = {};
+  function who(p) { return p.name ? p.name : 'this person'; }
   function view(v) {
     [].forEach.call(modal.querySelectorAll('[data-view]'), function (e) { e.hidden = e.dataset.view !== v; });
-    $('pmEyebrow').textContent = { gate: login ? 'Log in' : 'Sign up free', profile: person.badge || 'Expert profile', intro: 'Request an intro', sent: 'Request an intro' }[v];
-    if (v === 'gate') gate();
-    if (v === 'intro') $('iRole').value = employer.role;
-    var body = modal.querySelector('.modal-body:not([hidden])'); if (body) body.scrollTop = 0;
+    var expert = person.badge || 'Expert profile';
+    $('pmEyebrow').textContent = { gate: expert, profile: expert, login: 'Log in', intro: 'Request an intro', sent: 'Request an intro' }[v];
+    if (v === 'gate') preview(person);
+    if (v === 'intro') intro();
+    if (v === 'sent') sent();
+    var body = modal.querySelector('.modal-body:not([hidden])'); body.scrollTop = 0;
+    // the button that was just pressed is now hidden, so keep the keyboard inside the dialog
+    if (modal.classList.contains('is-open')) { body.tabIndex = -1; body.style.outline = 'none'; body.focus({ preventScroll: true }); }
   }
-  function gate() {
-    $('gateWhy').textContent = (login ? 'Log in' : 'Create a free employer account') +
-      (want === 'intro' ? ' to request this intro.' : ' to see the full profile.');
-    var su = modal.querySelector('[data-signup]'); su.hidden = login;
-    [].forEach.call(su.querySelectorAll('input'), function (i) { i.disabled = login; });
-    $('gPassLabel').textContent = login ? 'Password' : 'Create a password';
-    $('gPass').autocomplete = login ? 'current-password' : 'new-password';
-    $('gateBtn').textContent = (login ? 'Log in' : 'Sign up') + (want === 'intro' ? ' and continue →' : ' and see profile →');
-    $('gateAlt').textContent = login ? 'New to PowerToFly?' : 'Already have an account?';
-    $('gateSwitch').textContent = login ? 'Sign up' : 'Log in';
+  // what anyone can see = what is already on the card. The locked part is named, never included.
+  function preview(p) {
+    $('gatePreview').innerHTML = '<p class="pm-text" style="margin-top:0">' + esc(p.line) + '</p><div class="pm-recap"><div class="prof-meta"><span>' + p.years + ' years of experience</span></div><div style="margin-top:14px">' + chips(p) + '</div></div>';
+    var locked = p.name ? ['The full story', 'What ' + p.name + ' can help with', 'Work history'] : ['Why they could fit'];
+    if (p.rate) locked.push('Confirmed hourly rate');
+    $('gateLocked').innerHTML = locked.map(function (x) { return '<li>' + LOCK + '<span>' + esc(x) + '</span></li>'; }).join('');
+  }
+  function intro() {
+    var isNew = !employer;
+    $('iAccount').hidden = !isNew;
+    [].forEach.call($('iAccount').querySelectorAll('input'), function (i) { i.disabled = !isNew; });
+    $('iRole').value = isNew ? '' : employer.role;
+    $('iSend').textContent = isNew ? 'Sign up and send request →' : 'Send my request →';
+    $('iTerms').hidden = $('iLogin').hidden = !isNew; $('iReply').hidden = isNew;
+    $('iReplyTo').textContent = isNew ? '' : employer.email;
+  }
+  // the password is never kept, not even in this prototype
+  function signUp(x) {
+    employer = { name: $(x + 'Name').value.trim(), company: $(x + 'Company').value.trim(), email: $(x + 'Email').value.trim(), role: $(x + 'Role').value.trim() };
+    $(x + 'Pass').value = '';
+  }
+  function sent() {
+    $('sentWho').textContent = who(person); $('sentEmail').textContent = employer.email;
+    var near = PEOPLE.filter(function (p) { return p !== person && !asked[p.id]; }).map(function (p) {
+      var same = p.skills.filter(function (s) { return person.skills.indexOf(s) !== -1; }).length;
+      return { p: p, n: same * 2 + (p.group === person.group && p.group !== 'featured' ? 3 : 0) + (p.title === person.title ? 2 : 0) };
+    }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
+    $('sentSimilar').innerHTML = near.map(function (x) {
+      return '<div class="prof-exp-row"><div><div class="prof-exp-role">' + esc(x.p.title) + '</div><div class="prof-exp-co">' + esc((x.p.name ? x.p.name + ' from ' : '') + where(x.p)) + '</div></div>' +
+        '<button class="ev-row-link" type="button" data-similar="' + x.p.id + '">See profile →</button></div>';
+    }).join('');
+    $('sentMore').hidden = !near.length;
   }
   function fill(p) {
-    $('pmPhoto').hidden = !p.photo;
-    $('pmPhoto').style.backgroundImage = p.photo ? "url('" + p.photo + "')" : '';
+    $('pmPhoto').hidden = !p.name; $('pmRing').hidden = !!p.name;
+    if (p.name) $('pmPhoto').style.backgroundImage = "url('" + p.photo + "')";
+    else $('pmRing').querySelector('img').src = p.photo;
     $('pmPlace').innerHTML = place(p);
     $('pmTitle').textContent = p.title;
     $('pmTrust').innerHTML = trust(p.trust);
   }
-  // built only once signed in, so the gate never has the profile sitting behind it
+  // built only once we know who is looking, so the preview never has the profile sitting behind it
   function profile(p) {
-    var h = '<h3 class="card-title">About</h3><p class="pm-text">' + esc(p.about) + '</p>' +
+    var h = '<h3 class="card-title">About</h3><p class="pm-text">' + esc(p.about || p.line) + '</p>' +
       '<div class="prof-meta"><span>' + p.years + ' years of experience</span>' + (p.rate ? '<span class="dot-sep"></span><span>' + esc(p.rate) + ', rate confirmed</span>' : '') + '</div>' +
       '<h3 class="card-title">Skills</h3><div style="margin-top:12px">' + chips(p) + '</div>';
-    if (p.helps) h += '<h3 class="card-title">What ' + esc(p.name) + ' can help with</h3><ul class="prof-do">' + p.helps.map(function (x) { return '<li>' + CHECK + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>';
-    if (p.jobs) h += '<h3 class="card-title">Experience</h3><div class="prof-exp">' + p.jobs.map(function (j) { return '<div class="prof-exp-row"><div><div class="prof-exp-role">' + esc(j[0]) + '</div><div class="prof-exp-co">' + esc(j[1]) + '</div></div><div class="prof-exp-when">' + esc(j[2]) + '</div></div>'; }).join('') + '</div>';
-    if (!p.name) h += '<h3 class="card-title">Name and photo</h3><p class="pm-text">We share these once the person agrees to an intro.</p>';
-    $('pmProfile').innerHTML = h;
+    function list(title, items) { return '<h3 class="card-title">' + title + '</h3><ul class="prof-do">' + items.map(function (x) { return '<li>' + CHECK + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>'; }
+    var more = '';
+    if (p.why) more += list('Why they could fit', p.why);
+    if (p.helps) more += list('What ' + esc(p.name) + ' can help with', p.helps);
+    if (p.jobs) more += '<h3 class="card-title">Experience</h3><div class="prof-exp">' + p.jobs.map(function (j) { return '<div class="prof-exp-row"><div><div class="prof-exp-role">' + esc(j[0]) + '</div><div class="prof-exp-co">' + esc(j[1]) + '</div></div><div class="prof-exp-when">' + esc(j[2]) + '</div></div>'; }).join('') + '</div>';
+    if (!p.name) h += '<h3 class="card-title">Name and clear photo</h3><p class="pm-text">We share these once the person agrees to an intro.</p>';
+    $('pmProfile').innerHTML = '<div class="pm-cols"><div>' + h + '</div><div>' + more + '</div></div>';
+    $('pmIntro').disabled = !!asked[p.id]; $('pmIntro').textContent = asked[p.id] ? 'Intro requested' : 'Request intro →';
   }
-  function go() { if (want === 'profile') profile(person); view(want); }
+  function go() {
+    if (want === 'intro') return view('intro');
+    if (!employer) return view('gate');
+    profile(person); view('profile');
+  }
+  function start(p, w) {
+    person = p; want = w;
+    $('pmProfile').innerHTML = ''; $('iNote').value = '';
+    fill(p); go();
+  }
 
   groups.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-want]'); if (!b) return;
-    person = byPerson[b.closest('.tal-card').dataset.id]; want = b.dataset.want; login = false;
-    $('pmProfile').innerHTML = ''; $('iNote').value = '';
-    fill(person);
-    if (employer) go(); else view('gate');
+    var b = e.target.closest('[data-want]');
+    if (b) start(byPerson[b.closest('.tal-card').dataset.id], b.dataset.want);
   });
-  $('gateSwitch').addEventListener('click', function () { login = !login; view('gate'); });
-  $('gateForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    employer = { name: $('gName').value, company: $('gCompany').value, email: $('gEmail').value, role: $('gRole').value };
-    $('gPass').value = '';
-    go();
-  });
+  $('gateForm').addEventListener('submit', function (e) { e.preventDefault(); signUp('g'); go(); });
   $('pmIntro').addEventListener('click', function () { want = 'intro'; go(); });
-  $('introForm').addEventListener('submit', function (e) { e.preventDefault(); employer.role = $('iRole').value; view('sent'); });
+  $('introForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (employer) employer.role = $('iRole').value.trim(); else signUp('i');
+    asked[person.id] = true;
+    var b = groups.querySelector('[data-id="' + person.id + '"] [data-want="intro"]');
+    b.textContent = 'Requested'; b.disabled = true;
+    view('sent');
+  });
+  $('sentSimilar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-similar]'); if (b) start(byPerson[b.dataset.similar], 'profile');
+  });
+  [].forEach.call(modal.querySelectorAll('[data-login]'), function (b) { b.addEventListener('click', function () { view('login'); $('lEmail').focus(); }); });
+  $('loginBack').addEventListener('click', go);
+  // sample account: a returning employer's name and company are already on file
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault(); $('lPass').value = '';
+    employer = { name: 'Sample employer', company: 'Sample company', email: $('lEmail').value.trim(), role: '' }; go();
+  });
 
   if ('IntersectionObserver' in window && navLinks.length) {
     var byId = {};
