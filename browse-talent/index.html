@@ -58,8 +58,19 @@
 /* search + location side by side; both are the shared .ev-search field */
 .tal-find { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 .tal-find > * { flex: 1 1 240px; margin: 0; }
-.tal-find select.ev-search { margin: 0; max-width: 380px; cursor: pointer; appearance: none; -webkit-appearance: none; padding-right: 40px;
-  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
+/* Location dropdown: the .ev-search field as trigger, the flyout card (.mega-inner) as panel, and the
+   system rows (.fly-eyebrow + .fly-item > .fly-title, hover = green text, never a background). */
+.loc-drop { position: relative; max-width: 380px; }
+.loc-btn.ev-search { max-width: none; margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; line-height: normal; text-align: left; cursor: pointer; }
+.loc-btn svg { width: 18px; height: 18px; margin: -1px 0; flex: none; fill: currentColor; transition: transform .2s ease; }
+.loc-btn[aria-expanded="true"] { border-color: var(--ink); } .loc-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.loc-panel.mega-inner { display: block; position: absolute; z-index: 50; top: calc(100% + 8px); left: 0; right: 0; max-width: none; max-height: 360px; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px; }
+.loc-panel .fly-item { margin: 0 -12px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.loc-panel .fly-title { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0; margin: 0; } /* menu rows, like the account menu */
+.loc-panel .fly-eyebrow { margin: 0 0 4px; } .loc-panel .fly-rule { margin: 10px 0 14px; }
+.loc-panel .fly-item svg { width: 18px; height: 18px; flex: none; fill: var(--accent); visibility: hidden; }
+.loc-panel [aria-selected="true"] .fly-title { font-weight: 600; } .loc-panel [aria-selected="true"] svg { visibility: visible; }
+.loc-panel .fly-item:not(.is-active) .fly-title { color: var(--ink); } .loc-panel .is-active .fly-title { color: var(--green); } .loc-panel.by-key .is-active { outline: 2px solid var(--green-mid); outline-offset: -2px; }
 /* Profile / sign-up modal. One layout for every step: the person on the left, one task on the right.
    ONLY the two-column split lives here. Everything inside is the system: .modal.modal-lg, the sign-up
    kit (.auth-heading / .auth-sub / .auth-form / .auth-note / .auth-fineprint), .eyebrow, .card-title
@@ -211,7 +222,10 @@
         <button class="ev-search-clear" id="talSearchClear" type="button" aria-label="Clear search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
       </div>
       <!-- options are built from the people on the page, so an empty place can never be picked -->
-      <select class="ev-search" id="talLoc" aria-label="Filter by location"><option value="">All locations</option></select>
+      <div class="loc-drop" id="locDrop">
+        <button class="ev-search loc-btn" id="locBtn" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="locPanel" aria-label="Filter by location: All locations"><span id="locLabel">All locations</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg></button>
+        <div class="mega-inner loc-panel" id="locPanel" role="listbox" aria-label="Location" hidden></div>
+      </div>
       </div>
       <!-- COPY: confirm. Trust levels are a first proposal, to check against the leadership meeting recording. -->
       <div class="trust-key" id="trustKey"><span>How well we know them:</span></div>
@@ -594,7 +608,7 @@ var PEOPLE = [
   var $ = function (id) { return document.getElementById(id); };
   var secs = [].slice.call(groups.querySelectorAll('.tal-sec'));
   var navLinks = [].slice.call(document.querySelectorAll('#talFilter a[href^="#sec-"]'));
-  var search = $('talSearch'), loc = $('talLoc'), clearBtn = $('talSearchClear');
+  var search = $('talSearch'), loc = { value: '' }, clearBtn = $('talSearchClear');
   var searchWrap = clearBtn.closest('.ev-search-wrap');
   var empty = $('talEmpty'), count = $('talCount');
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9z"/><circle cx="12" cy="9" r="2.5"/></svg>';
@@ -634,7 +648,7 @@ var PEOPLE = [
   });
   $('trustKey').insertAdjacentHTML('beforeend', [1, 2, 3].map(trust).join(''));
 
-  /* location options: each region, then its countries */
+  /* location dropdown: each region, then its countries. Mouse, touch and keyboard. */
   var REGIONS = {
     'North America': ['United States', 'Canada'],
     'Latin America': ['Mexico', 'Colombia', 'Peru', 'Brazil', 'Argentina'],
@@ -642,14 +656,59 @@ var PEOPLE = [
     'Africa & Middle East': ['Ghana', 'Morocco', 'Kenya', 'Nigeria', 'United Arab Emirates'],
     'Asia': ['India', 'Singapore', 'Philippines']
   };
-  Object.keys(REGIONS).forEach(function (r) {
-    var here = REGIONS[r].filter(function (c) { return PEOPLE.some(function (p) { return p.country === c; }); }).sort();
-    if (!here.length) return;
-    var og = document.createElement('optgroup'); og.label = r;
-    og.appendChild(new Option('Anywhere in ' + r, 'r:' + r));
-    here.forEach(function (c) { og.appendChild(new Option(c, c)); });
-    loc.appendChild(og);
-  });
+  (function () {
+    var drop = $('locDrop'), btn = $('locBtn'), panel = $('locPanel'), n = 0, at = 0, typed = '', typedAt = 0;
+    function row(value, label) {
+      return '<div class="fly-item" role="option" id="loc-' + (n++) + '" data-value="' + esc(value) + '" aria-selected="' + (value === '') + '"><span class="fly-title">' + esc(label) + '</span>' + CHECK + '</div>';
+    }
+    panel.innerHTML = row('', 'All locations') + Object.keys(REGIONS).map(function (r, i) {
+      var here = REGIONS[r].filter(function (c) { return PEOPLE.some(function (p) { return p.country === c; }); }).sort();
+      if (!here.length) return '';
+      return '<hr class="fly-rule"><div role="group" aria-labelledby="locg-' + i + '"><div class="fly-eyebrow" id="locg-' + i + '">' + esc(r) + '</div>' +
+        row('r:' + r, 'Anywhere in ' + r) + here.map(function (c) { return row(c, c); }).join('') + '</div>';
+    }).join('');
+    var opts = [].slice.call(panel.querySelectorAll('[role="option"]'));
+    function mark(i, byKey) {
+      at = Math.max(0, Math.min(opts.length - 1, i));
+      opts.forEach(function (o, k) { o.classList.toggle('is-active', k === at); });
+      panel.classList.toggle('by-key', !!byKey);
+      btn.setAttribute('aria-activedescendant', opts[at].id);
+      if (byKey) { var o = opts[at], top = o.getBoundingClientRect().top - panel.getBoundingClientRect().top; if (top < 40) panel.scrollTop += top - 40; else if (top + o.offsetHeight > panel.clientHeight - 12) panel.scrollTop += top + o.offsetHeight - panel.clientHeight + 12; }
+    }
+    function open(byKey) {
+      panel.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      mark(opts.findIndex(function (o) { return o.dataset.value === loc.value; }), true);
+      panel.classList.toggle('by-key', !!byKey);
+    }
+    function close() { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.removeAttribute('aria-activedescendant'); }
+    function pick(o) {
+      loc.value = o.dataset.value;
+      opts.forEach(function (x) { x.setAttribute('aria-selected', x === o); });
+      var label = o.textContent; $('locLabel').textContent = label; btn.setAttribute('aria-label', 'Filter by location: ' + label);
+      close(); btn.focus(); apply();
+    }
+    btn.addEventListener('click', function () { if (panel.hidden) open(); else close(); });
+    panel.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep focus on the button
+    panel.addEventListener('click', function (e) { var o = e.target.closest('[role="option"]'); if (o) pick(o); });
+    panel.addEventListener('mousemove', function (e) { var o = e.target.closest('[role="option"]'); if (o) mark(opts.indexOf(o)); });
+    document.addEventListener('click', function (e) { if (!drop.contains(e.target)) close(); });
+    btn.addEventListener('blur', close);
+    btn.addEventListener('keydown', function (e) {
+      var k = e.key, shut = panel.hidden;
+      if (k === 'Escape') { if (!shut) close(); return; }
+      if (k === 'Enter' || k === ' ') { e.preventDefault(); if (shut) open(true); else pick(opts[at]); return; }
+      if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End') {
+        e.preventDefault(); if (shut) return open(true);
+        return mark(k === 'Home' ? 0 : k === 'End' ? opts.length - 1 : at + (k === 'ArrowDown' ? 1 : -1), true);
+      }
+      if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { // type "ger" to jump to Germany
+        if (shut) open(true);
+        typed = Date.now() - typedAt < 700 ? typed + k.toLowerCase() : k.toLowerCase(); typedAt = Date.now();
+        var hit = opts.findIndex(function (o) { return o.textContent.toLowerCase().indexOf(typed) === 0; });
+        if (hit > -1) mark(hit, true);
+      }
+    });
+  }());
 
   function apply() {
     var q = search.value.trim().toLowerCase(), l = loc.value, shown = 0;
@@ -672,7 +731,6 @@ var PEOPLE = [
     searchWrap.classList.toggle('has-value', !!q);
   }
   search.addEventListener('input', apply);
-  loc.addEventListener('change', apply);
   clearBtn.addEventListener('click', function () { search.value = ''; search.focus(); apply(); });
   apply();
 
