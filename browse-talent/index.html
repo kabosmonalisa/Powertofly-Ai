@@ -73,7 +73,7 @@
 .loc-panel .fly-item:not(.is-active) .fly-title { color: var(--ink); } .loc-panel .is-active .fly-title { color: var(--green); } .loc-panel.by-key .is-active { outline: 2px solid var(--green-mid); outline-offset: -2px; }
 /* Profile / sign-up modal. One layout for every step: the person on the left, one task on the right.
    ONLY the two-column split lives here. Everything inside is the system: .modal.modal-lg, the sign-up
-   kit (.auth-heading / .auth-sub / .auth-form / .auth-note / .auth-fineprint), .eyebrow, .card-title
+   kit (.auth-heading / .auth-sub / .auth-form / .auth-note / .agree-row), .eyebrow, .card-title
    and .prof-*. Padding = the modal's own 34px (28/22px on phones). */
 #talModal .modal { overflow: hidden; }
 .pm-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; flex: 1 1 auto; }
@@ -197,6 +197,7 @@
          the rail stays twelve items until Iuliia has the sub-folders filled everywhere. -->
     <div class="ev-filter" id="talFilter">
       <a class="ev-filter-btn" href="#sec-featured">Featured</a>
+      <a class="ev-filter-btn" href="#sec-claude">Claude certified</a>
       <a class="ev-filter-btn" href="#sec-aiml">AI &amp; ML</a>
       <a class="ev-filter-btn" href="#sec-data">Data &amp; Analytics</a>
       <a class="ev-filter-btn" href="#sec-software">Software Engineering</a>
@@ -234,6 +235,13 @@
         <section class="tal-sec" id="sec-featured">
           <h3 class="tal-sec-title">Featured<span class="tal-sec-count">6</span></h3>
           <div class="tal-grid" data-people="featured"></div>
+        </section>
+
+        <!-- Everyone with the "Claude certified" badge (Milena, 2026-12-17). Filled from the badge, so
+             nobody is entered twice; featured people appear in both groups and are counted once. -->
+        <section class="tal-sec" id="sec-claude">
+          <h3 class="tal-sec-title">Claude certified<span class="tal-sec-count">5</span></h3>
+          <div class="tal-grid" data-badge="Claude certified"></div>
         </section>
 
         <section class="tal-sec" id="sec-aiml">
@@ -399,10 +407,12 @@
             <div class="field"><label for="gPass">Create a password</label><input id="gPass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
           </div>
             <div class="field"><label for="gRole">Role you're hiring for</label><input id="gRole" type="text" placeholder="e.g. Senior data engineer" required></div>
+            <!-- COPY: confirm with Mara; Milena to supply the real terms and fees. The hire-through-us promise
+                 is a ticked box, not fine print, so dev can log who accepted it and when. -->
+            <label class="check-row agree-row"><input type="checkbox" class="check-box" id="gAgree" required><span>I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>, and to hire anyone I find here through PowerToFly.</span></label>
             <button class="btn btn-primary btn-block" type="submit">Sign up and see profile →</button>
           </form>
           <p class="auth-note">Already have an account? <a href="#" data-login>Log in</a></p>
-          <p class="auth-fineprint">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
         </div>
 
         <div class="modal-body" data-view="login">
@@ -439,10 +449,12 @@
             </div>
             <div class="field"><label for="iRole">Role you're hiring for</label><input id="iRole" type="text" placeholder="e.g. Senior data engineer" required></div>
             <div class="field"><label for="iNote">Anything we should know? <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label><textarea id="iNote" rows="2" placeholder="Start date, contract or full-time, must-haves"></textarea></div>
+            <!-- COPY: confirm with Mara; Milena to supply the real terms and fees. The hire-through-us promise
+                 is a ticked box, not fine print, so dev can log who accepted it and when. -->
+            <label class="check-row agree-row" id="iTerms"><input type="checkbox" class="check-box" id="iAgree" required><span>I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>, and to hire anyone I find here through PowerToFly.</span></label>
             <button class="btn btn-primary btn-block" type="submit" id="iSend"></button>
           </form>
           <p class="auth-note" id="iLogin">Already have an account? <a href="#" data-login>Log in</a></p>
-          <p class="auth-fineprint" id="iTerms">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
         </div>
 
         <div class="modal-body" data-view="sent">
@@ -646,6 +658,9 @@ var PEOPLE = [
   [].forEach.call(groups.querySelectorAll('[data-people]'), function (g) {
     g.innerHTML = PEOPLE.filter(function (p) { return p.group === g.dataset.people; }).map(card).join('');
   });
+  [].forEach.call(groups.querySelectorAll('[data-badge]'), function (g) {
+    g.innerHTML = PEOPLE.filter(function (p) { return p.badge === g.dataset.badge; }).map(card).join('');
+  });
   $('trustKey').insertAdjacentHTML('beforeend', [1, 2, 3].map(trust).join(''));
 
   /* location dropdown: each region, then its countries. Mouse, touch and keyboard. */
@@ -711,7 +726,7 @@ var PEOPLE = [
   }());
 
   function apply() {
-    var q = search.value.trim().toLowerCase(), l = loc.value, shown = 0;
+    var q = search.value.trim().toLowerCase(), l = loc.value, shown = 0, seen = {};
     secs.forEach(function (sec) {
       var visible = 0;
       [].forEach.call(sec.querySelectorAll('.tal-card'), function (c) {
@@ -720,7 +735,7 @@ var PEOPLE = [
         var ok = (!q || text.indexOf(q) !== -1) &&
                  (!l || (l.indexOf('r:') === 0 ? REGIONS[l.slice(2)].indexOf(p.country) !== -1 : p.country === l));
         c.classList.toggle('is-hidden', !ok);
-        if (ok) { visible++; shown++; }
+        if (ok) { visible++; if (!seen[p.id]) { seen[p.id] = 1; shown++; } } // in two groups, counted once
       });
       var n = sec.querySelector('.tal-sec-count'); if (n) n.textContent = visible;
       // a community with no sample profiles yet still shows itself, unless a filter is on
@@ -761,7 +776,7 @@ var PEOPLE = [
     [].forEach.call($('iAccount').querySelectorAll('input'), function (i) { i.disabled = !isNew; });
     $('iRole').value = isNew ? '' : employer.role;
     $('iSend').textContent = isNew ? 'Sign up and send request →' : 'Send my request →';
-    $('iTerms').hidden = $('iLogin').hidden = !isNew;
+    $('iTerms').style.display = isNew ? '' : 'none'; $('iAgree').disabled = !isNew; $('iLogin').hidden = !isNew;
     $('iSub').textContent = isNew ? 'Sign up free and we\u2019ll send your request in one go.' : 'We\u2019ll reply to ' + employer.email + '.';
   }
   // the password is never kept, not even in this prototype
@@ -823,8 +838,7 @@ var PEOPLE = [
     e.preventDefault();
     if (employer) employer.role = $('iRole').value.trim(); else signUp('i');
     asked[person.id] = true;
-    var b = groups.querySelector('[data-id="' + person.id + '"] [data-want="intro"]');
-    b.textContent = 'Requested'; b.disabled = true;
+    [].forEach.call(groups.querySelectorAll('[data-id="' + person.id + '"] [data-want="intro"]'), function (b) { b.textContent = 'Requested'; b.disabled = true; });
     view('sent');
   });
   $('sentSimilar').addEventListener('click', function (e) {
