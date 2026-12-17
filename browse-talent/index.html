@@ -33,13 +33,42 @@
 .tal-col { min-width: 0; }
 .tal-count { font-size: 13px; color: var(--ink-3); margin: 0; white-space: nowrap; }
 /* hover = the shared clickable-card language (matches .ev-row / .up-card in ptf.css): lift, border → transparent, soft shadow */
-.tal-card-trust { margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--accent); }
-/* ANONYMISED VARIANT — no photo, no name (team decision, 2026-10-14). A face can be
-   reverse-searched in seconds, which would hand our curated list to anyone. The card
-   carries calibre instead: the work, the skills, and how we know the person. Photos
-   and names belong on the curated list, after the candidate agrees. */
+/* Two kinds of card (Lizu, 2026-12-17). FEATURED: a few people we know well, with photo and
+   first name. EVERYONE ELSE: anonymised, no photo and no name, because a face can be
+   reverse-searched in seconds. Both lead with place, then title. */
 .tal-card { cursor: default; }
 .tal-card:hover { transform: none; box-shadow: none; border-color: var(--line); }
+.tal-place { display: flex; align-items: flex-start; gap: 5px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--ink-2); margin-bottom: 6px; }
+.tal-place svg { width: 16px; height: 16px; flex: none; margin: 1px 0 0 -2px; fill: currentColor; }
+.tal-badge { align-self: flex-start; margin-top: 10px; }
+.tal-card .sc-titles { margin-top: 12px; }
+/* tablet: the side rail leaves just under two 240px columns, which made one huge card per row */
+@media (min-width: 761px) and (max-width: 900px) { .tal-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+.tal-foot { margin-top: auto; padding-top: 13px; border-top: 1px solid var(--line); }
+/* See profile is the shared in-card link, Request intro the shared outlined button (same pair as cohort.html) */
+.tal-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+.tal-more { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+/* Trust level: one icon per level + words. Icons are from ds/_icons.html, small = plain single colour. */
+.trust { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.trust svg { width: 18px; height: 18px; flex: none; fill: var(--accent); }
+.trust-key { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin: 0 0 32px; font-size: 13px; color: var(--ink-3); }
+/* search + location side by side; both are the shared .ev-search field */
+.tal-find { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.tal-find > * { flex: 1 1 240px; margin: 0; }
+.tal-find select.ev-search { margin: 0; max-width: 380px; cursor: pointer; appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
+/* profile / sign-up modal: layout only, type comes from .card-title and the .prof-* classes */
+.pm-top { display: flex; gap: 22px; align-items: flex-start; }
+.pm-photo { width: 132px; flex: none; aspect-ratio: 4 / 5; border-radius: var(--r-xl); background: var(--surface-2) center 22% / cover; }
+.pm-top .tal-place { font-size: 14.5px; }
+#talModal h2 { font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.03em; line-height: 1.12; color: var(--ink); margin: 0 0 12px; }
+.pm-text { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); margin: 8px 0 0; }
+.modal-body .card-title:not(:first-child) { margin-top: 26px; }
+.modal-body .prof-do, .modal-body .prof-exp { margin-top: 12px; }
+#talModal form button[type="submit"] { margin-top: 14px; }
+.pm-switch { margin-top: 14px; font-size: 14px; color: var(--ink-3); text-align: center; }
+.pm-switch button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
+@media (max-width: 640px) { .pm-top { gap: 16px; } .pm-photo { width: 92px; } #talModal h2 { font-size: 23px; } }
 .tal-empty { color: var(--ink-3); font-size: 15px; padding: 32px 0; display: none; }
 .tal-empty.show { display: block; }
 [hidden] { display: none !important; }
@@ -117,7 +146,7 @@
 <section class="section" id="browse" style="background:var(--surface-2)">
   <div class="ev-head">
     <h2>Screened experts</h2>
-    <p class="tal-count" id="talCount">38 experts</p>
+    <p class="tal-count" id="talCount">44 experts</p>
   </div>
 
   <div class="ev-listing">
@@ -131,6 +160,7 @@
          We show them as role titles on the cards, not as a second level of filtering —
          the rail stays twelve items until Iuliia has the sub-folders filled everywhere. -->
     <div class="ev-filter" id="talFilter">
+      <a class="ev-filter-btn" href="#sec-featured">Featured</a>
       <a class="ev-filter-btn" href="#sec-aiml">AI &amp; ML</a>
       <a class="ev-filter-btn" href="#sec-data">Data &amp; Analytics</a>
       <a class="ev-filter-btn" href="#sec-software">Software Engineering</a>
@@ -150,75 +180,51 @@
     </div>
 
     <div class="tal-col">
+      <div class="tal-find">
       <div class="ev-search-wrap">
-        <input class="ev-search" id="talSearch" type="search" placeholder="Search by name, role, or skill…" aria-label="Search talent">
+        <input class="ev-search" id="talSearch" type="search" placeholder="Search by role, skill, or city…" aria-label="Search talent">
         <button class="ev-search-clear" id="talSearchClear" type="button" aria-label="Clear search"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
       </div>
+      <!-- options are built from the people on the page, so an empty place can never be picked -->
+      <select class="ev-search" id="talLoc" aria-label="Filter by location"><option value="">All locations</option></select>
+      </div>
+      <!-- COPY: confirm. Trust levels are a first proposal, to check against the leadership meeting recording. -->
+      <div class="trust-key" id="trustKey"><span>How well we know them:</span></div>
+      <p class="tal-empty" id="talEmpty">No one matches that yet. <a href="#brief">Tell us what you need</a> and we’ll look for them.</p>
       <div id="talGroups">
+        <section class="tal-sec" id="sec-featured">
+          <h3 class="tal-sec-title">Featured<span class="tal-sec-count">6</span></h3>
+          <div class="tal-grid" data-people="featured"></div>
+        </section>
+
         <section class="tal-sec" id="sec-aiml">
           <h3 class="tal-sec-title">AI &amp; ML<span class="tal-sec-count">3</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="aiml"><div class="tal-card-body"><div class="tal-card-name">Senior AI / ML engineer</div><!-- COPY: confirm — descriptors are deliberately vague (sector + size, never guessable); real ones come from each profile --><div class="tal-card-role">Series B AI product company, 200+ people</div><p class="tal-card-sum">Ships production LLM features end-to-end: retrieval, fine-tuning, and eval pipelines.</p><div class="sc-titles"><span class="sc-title-chip">PyTorch</span><span class="sc-title-chip">RAG</span><span class="sc-title-chip">LLMs</span></div><div class="tal-card-meta"><span>Bengaluru, IN</span><span class="dot-sep"></span><span>9 yrs</span><span class="tal-rate">$95/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="aiml"><div class="tal-card-body"><div class="tal-card-name">ML engineer · NLP</div><div class="tal-card-role">Enterprise software company, 1,000+ people</div><p class="tal-card-sum">Fine-tunes and serves language models: tokenization, training, and latency work.</p><div class="sc-titles"><span class="sc-title-chip">NLP</span><span class="sc-title-chip">Transformers</span><span class="sc-title-chip">PyTorch</span></div><div class="tal-card-meta"><span>Singapore</span><span class="dot-sep"></span><span>7 yrs</span><span class="tal-rate">$100/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="aiml"><div class="tal-card-body"><div class="tal-card-name">ML engineer · computer vision</div><div class="tal-card-role">Hardware and robotics scale-up, 300+ people</div><p class="tal-card-sum">Real-time vision models on-device: data pipeline through quantized deploy.</p><div class="sc-titles"><span class="sc-title-chip">Computer vision</span><span class="sc-title-chip">ONNX</span><span class="sc-title-chip">Edge ML</span></div><div class="tal-card-meta"><span>Mexico City, MX</span><span class="dot-sep"></span><span>7 yrs</span><span class="tal-rate">$92/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="aiml"></div>
         </section>
 
         <section class="tal-sec" id="sec-data">
           <h3 class="tal-sec-title">Data &amp; Analytics<span class="tal-sec-count">12</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data engineer</div><div class="tal-card-role">Marketplace scale-up, 500+ people</div><p class="tal-card-sum">Builds batch and streaming pipelines that keep analytics and ML fed with clean data.</p><div class="sc-titles"><span class="sc-title-chip">Spark</span><span class="sc-title-chip">Airflow</span><span class="sc-title-chip">dbt</span></div><div class="tal-card-meta"><span>Barcelona, ES</span><span class="dot-sep"></span><span>8 yrs</span><span class="tal-rate">$102/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data engineer</div><div class="tal-card-role">B2B SaaS company, 1,000+ people</div><p class="tal-card-sum">Owns ingestion, feature pipelines, and the warehouse teams build every metric on.</p><div class="sc-titles"><span class="sc-title-chip">SQL</span><span class="sc-title-chip">Snowflake</span><span class="sc-title-chip">Airflow</span></div><div class="tal-card-meta"><span>Chicago, US</span><span class="dot-sep"></span><span>6 yrs</span><span class="tal-rate">$98/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data engineer · streaming</div><div class="tal-card-role">Consumer streaming platform, 2,000+ people</div><p class="tal-card-sum">Real-time event pipelines at scale: the plumbing behind live dashboards and models.</p><div class="sc-titles"><span class="sc-title-chip">Kafka</span><span class="sc-title-chip">Spark</span><span class="sc-title-chip">Flink</span></div><div class="tal-card-meta"><span>Accra, GH</span><span class="dot-sep"></span><span>6 yrs</span><span class="tal-rate">$88/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data architect</div><div class="tal-card-role">Global retail group, 5,000+ people</div><p class="tal-card-sum">Designs the warehouse and lakehouse models that keep data trustworthy as you scale.</p><div class="sc-titles"><span class="sc-title-chip">Lakehouse</span><span class="sc-title-chip">dbt</span><span class="sc-title-chip">Modeling</span></div><div class="tal-card-meta"><span>Berlin, DE</span><span class="dot-sep"></span><span>11 yrs</span><span class="tal-rate">$110/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data architect · platform</div><div class="tal-card-role">Series C fintech, 600+ people</div><p class="tal-card-sum">Blueprints the data platform other teams build on: warehousing, contracts, and APIs.</p><div class="sc-titles"><span class="sc-title-chip">Warehousing</span><span class="sc-title-chip">dbt</span><span class="sc-title-chip">APIs</span></div><div class="tal-card-meta"><span>Bogotá, CO</span><span class="dot-sep"></span><span>7 yrs</span><span class="tal-rate">$98/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data architect</div><div class="tal-card-role">Healthcare group, 3,000+ people</div><p class="tal-card-sum">Modeling, storage strategy, and cost — the structure under a healthy data platform.</p><div class="sc-titles"><span class="sc-title-chip">Snowflake</span><span class="sc-title-chip">Modeling</span><span class="sc-title-chip">Cost</span></div><div class="tal-card-meta"><span>Amsterdam, NL</span><span class="dot-sep"></span><span>9 yrs</span><span class="tal-rate">$112/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Analytics lead</div><div class="tal-card-role">Consumer subscription business, 400+ people</div><p class="tal-card-sum">Turns product questions into decisions: experiment design, metrics, and the story behind them.</p><div class="sc-titles"><span class="sc-title-chip">BI</span><span class="sc-title-chip">SQL</span><span class="sc-title-chip">Experimentation</span></div><div class="tal-card-meta"><span>London, UK</span><span class="dot-sep"></span><span>9 yrs</span><span class="tal-rate">$108/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">BI analyst</div><div class="tal-card-role">Logistics operator, 1,500+ people</div><p class="tal-card-sum">Builds the dashboards and self-serve reporting a team actually checks every morning.</p><div class="sc-titles"><span class="sc-title-chip">Looker</span><span class="sc-title-chip">Dashboards</span><span class="sc-title-chip">SQL</span></div><div class="tal-card-meta"><span>Dubai, AE</span><span class="dot-sep"></span><span>6 yrs</span><span class="tal-rate">$78/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Analytics engineer</div><div class="tal-card-role">B2B SaaS company, 300+ people</div><p class="tal-card-sum">Owns the semantic layer: clean, tested metrics everyone can trust and reuse.</p><div class="sc-titles"><span class="sc-title-chip">dbt</span><span class="sc-title-chip">SQL</span><span class="sc-title-chip">Metrics</span></div><div class="tal-card-meta"><span>Toronto, CA</span><span class="dot-sep"></span><span>5 yrs</span><span class="tal-rate">$88/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data governance lead</div><div class="tal-card-role">Regulated bank, 10,000+ people</div><p class="tal-card-sum">Sets the guidelines, lineage, and quality gates that keep data compliant and usable.</p><div class="sc-titles"><span class="sc-title-chip">Quality</span><span class="sc-title-chip">Lineage</span><span class="sc-title-chip">Policy</span></div><div class="tal-card-meta"><span>Lima, PE</span><span class="dot-sep"></span><span>8 yrs</span><span class="tal-rate">$72/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data quality specialist</div><div class="tal-card-role">Insurance group, 4,000+ people</div><p class="tal-card-sum">Cataloguing, validation, and the taxonomies your training and reporting data depend on.</p><div class="sc-titles"><span class="sc-title-chip">Cataloguing</span><span class="sc-title-chip">QA</span><span class="sc-title-chip">Taxonomy</span></div><div class="tal-card-meta"><span>Casablanca, MA</span><span class="dot-sep"></span><span>5 yrs</span><span class="tal-rate">$68/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="data"><div class="tal-card-body"><div class="tal-card-name">Data steward</div><div class="tal-card-role">Public-sector agency, 2,000+ people</div><p class="tal-card-sum">Owns definitions and access across teams: one source of truth, documented and enforced.</p><div class="sc-titles"><span class="sc-title-chip">MDM</span><span class="sc-title-chip">Lineage</span><span class="sc-title-chip">Compliance</span></div><div class="tal-card-meta"><span>Madrid, ES</span><span class="dot-sep"></span><span>9 yrs</span><span class="tal-rate">$76/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="data"></div>
         </section>
 
         <section class="tal-sec" id="sec-software">
           <h3 class="tal-sec-title">Software Engineering<span class="tal-sec-count">3</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="software"><div class="tal-card-body"><div class="tal-card-name">Software engineer</div><div class="tal-card-role">Series B SaaS company, 150+ people</div><p class="tal-card-sum">Full-stack engineer shipping reliable services and agentic features into production.</p><div class="sc-titles"><span class="sc-title-chip">TypeScript</span><span class="sc-title-chip">APIs</span><span class="sc-title-chip">Agents</span></div><div class="tal-card-meta"><span>Atlanta, US</span><span class="dot-sep"></span><span>6 yrs</span><span class="tal-rate">$90/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="software"><div class="tal-card-body"><div class="tal-card-name">Frontend engineer</div><div class="tal-card-role">Design-led product company, 250+ people</div><p class="tal-card-sum">Builds accessible, fast interfaces and the design systems that keep them consistent.</p><div class="sc-titles"><span class="sc-title-chip">React</span><span class="sc-title-chip">Design systems</span><span class="sc-title-chip">a11y</span></div><div class="tal-card-meta"><span>Stockholm, SE</span><span class="dot-sep"></span><span>8 yrs</span><span class="tal-rate">$100/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="software"><div class="tal-card-body"><div class="tal-card-name">Staff software engineer</div><div class="tal-card-role">Large consumer platform, 5,000+ people</div><p class="tal-card-sum">Architecture and scaling for high-traffic systems — and mentoring the team that runs them.</p><div class="sc-titles"><span class="sc-title-chip">Architecture</span><span class="sc-title-chip">Go</span><span class="sc-title-chip">Scaling</span></div><div class="tal-card-meta"><span>Madrid, ES</span><span class="dot-sep"></span><span>18 yrs</span><span class="tal-rate">$175/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="software"></div>
         </section>
 
         <section class="tal-sec" id="sec-cloud">
           <h3 class="tal-sec-title">Cloud &amp; Infrastructure<span class="tal-sec-count">3</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="cloud"><div class="tal-card-body"><div class="tal-card-name">Cloud &amp; MLOps engineer</div><div class="tal-card-role">AI infrastructure scale-up, 200+ people</div><p class="tal-card-sum">Builds the infrastructure that keeps services and models live: CI/CD and cost control.</p><div class="sc-titles"><span class="sc-title-chip">Kubernetes</span><span class="sc-title-chip">Terraform</span><span class="sc-title-chip">MLflow</span></div><div class="tal-card-meta"><span>Lisbon, PT</span><span class="dot-sep"></span><span>10 yrs</span><span class="tal-rate">$115/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="cloud"><div class="tal-card-body"><div class="tal-card-name">Infrastructure engineer</div><div class="tal-card-role">Research-heavy AI company, 400+ people</div><p class="tal-card-sum">GPU orchestration and CI/CD — keeps training and inference fast and affordable.</p><div class="sc-titles"><span class="sc-title-chip">GPUs</span><span class="sc-title-chip">Terraform</span><span class="sc-title-chip">CI/CD</span></div><div class="tal-card-meta"><span>Dublin, IE</span><span class="dot-sep"></span><span>8 yrs</span><span class="tal-rate">$110/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="cloud"><div class="tal-card-body"><div class="tal-card-name">Platform / DevOps engineer</div><div class="tal-card-role">Enterprise cloud provider, 8,000+ people</div><p class="tal-card-sum">Kubernetes, observability, and IaC — the reliable platform your team ships on.</p><div class="sc-titles"><span class="sc-title-chip">Kubernetes</span><span class="sc-title-chip">IaC</span><span class="sc-title-chip">Observability</span></div><div class="tal-card-meta"><span>Austin, US</span><span class="dot-sep"></span><span>6 yrs</span><span class="tal-rate">$90/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="cloud"></div>
         </section>
 
         <section class="tal-sec" id="sec-security">
           <h3 class="tal-sec-title">Cybersecurity &amp; Privacy<span class="tal-sec-count">3</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="security"><div class="tal-card-body"><div class="tal-card-name">Security engineer · red team</div><div class="tal-card-role">Global payments company, 3,000+ people</div><p class="tal-card-sum">Adversarial testing and threat modeling — finds the failure modes before attackers do.</p><div class="sc-titles"><span class="sc-title-chip">Pentesting</span><span class="sc-title-chip">Threat modeling</span><span class="sc-title-chip">AppSec</span></div><div class="tal-card-meta"><span>Prague, CZ</span><span class="dot-sep"></span><span>7 yrs</span><span class="tal-rate">$92/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="security"><div class="tal-card-body"><div class="tal-card-name">Application security engineer</div><div class="tal-card-role">Series C B2B SaaS, 700+ people</div><p class="tal-card-sum">AppSec, SAST, and cloud hardening baked into how your team ships, not bolted on after.</p><div class="sc-titles"><span class="sc-title-chip">AppSec</span><span class="sc-title-chip">SAST</span><span class="sc-title-chip">Cloud sec</span></div><div class="tal-card-meta"><span>Berlin, DE</span><span class="dot-sep"></span><span>8 yrs</span><span class="tal-rate">$98/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="security"><div class="tal-card-body"><div class="tal-card-name">Security analyst · detection</div><div class="tal-card-role">Telecoms operator, 6,000+ people</div><p class="tal-card-sum">Threat hunting, SIEM, and incident response — eyes on your systems around the clock.</p><div class="sc-titles"><span class="sc-title-chip">SIEM</span><span class="sc-title-chip">Threat hunting</span><span class="sc-title-chip">IR</span></div><div class="tal-card-meta"><span>Nairobi, KE</span><span class="dot-sep"></span><span>7 yrs</span><span class="tal-rate">$85/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="security"></div>
         </section>
 
         <section class="tal-sec" id="sec-product">
           <h3 class="tal-sec-title">Product &amp; Transformation<span class="tal-sec-count">3</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="product"><div class="tal-card-body"><div class="tal-card-name">AI product manager</div><div class="tal-card-role">Series B AI company, 180+ people</div><p class="tal-card-sum">Takes AI products from prototype to launch: scoping, evals, and the cross-functional glue.</p><div class="sc-titles"><span class="sc-title-chip">Product strategy</span><span class="sc-title-chip">Evals</span><span class="sc-title-chip">Roadmap</span></div><div class="tal-card-meta"><span>Lagos, NG</span><span class="dot-sep"></span><span>8 yrs</span><span class="tal-rate">$105/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="product"><div class="tal-card-body"><div class="tal-card-name">Product manager · AI</div><div class="tal-card-role">Consumer mobile company, 350+ people</div><p class="tal-card-sum">Discovery, prototyping, and research — validates fast and ships what tests well.</p><div class="sc-titles"><span class="sc-title-chip">Discovery</span><span class="sc-title-chip">Research</span><span class="sc-title-chip">Roadmap</span></div><div class="tal-card-meta"><span>Mexico City, MX</span><span class="dot-sep"></span><span>7 yrs</span><span class="tal-rate">$94/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="product"><div class="tal-card-body"><div class="tal-card-name">Group product manager</div><div class="tal-card-role">Enterprise AI platform, 1,200+ people</div><p class="tal-card-sum">Sets product direction for AI platforms: strategy, APIs, and the teams that deliver them.</p><div class="sc-titles"><span class="sc-title-chip">Platform</span><span class="sc-title-chip">APIs</span><span class="sc-title-chip">Strategy</span></div><div class="tal-card-meta"><span>New York, US</span><span class="dot-sep"></span><span>16 yrs</span><span class="tal-rate">$170/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="product"></div>
         </section>
 
         <!-- Iuliia's community exists in the taxonomy but has no sample profiles yet. -->
@@ -233,11 +239,7 @@
         <!-- COPY: confirm -->
         <section class="tal-sec" id="sec-sales">
           <h3 class="tal-sec-title">Sales &amp; Revenue<span class="tal-sec-count">3</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="sales"><div class="tal-card-body"><div class="tal-card-name">BDR / SDR</div><div class="tal-card-role">Series A sales-tech company, 80+ people</div><p class="tal-card-sum">Builds pipeline from a cold list: sequencing, qualification, and booked meetings that hold.</p><div class="sc-titles"><span class="sc-title-chip">Outbound</span><span class="sc-title-chip">Qualification</span><span class="sc-title-chip">CRM</span></div><div class="tal-card-meta"><span>Manila, PH</span><span class="dot-sep"></span><span>4 yrs</span><span class="tal-rate">$45/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="sales"><div class="tal-card-body"><div class="tal-card-name">Account executive</div><div class="tal-card-role">Series C B2B SaaS, 600+ people</div><p class="tal-card-sum">Owns mid-market deals end-to-end: discovery, multi-threading, and close.</p><div class="sc-titles"><span class="sc-title-chip">Mid-market</span><span class="sc-title-chip">Discovery</span><span class="sc-title-chip">Closing</span></div><div class="tal-card-meta"><span>Austin, US</span><span class="dot-sep"></span><span>7 yrs</span><span class="tal-rate">$75/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="sales"><div class="tal-card-body"><div class="tal-card-name">Sales leadership</div><div class="tal-card-role">Enterprise software company, 1,500+ people</div><p class="tal-card-sum">Hires and coaches the team, sets the forecast, and fixes the motion that is leaking.</p><div class="sc-titles"><span class="sc-title-chip">Forecasting</span><span class="sc-title-chip">Coaching</span><span class="sc-title-chip">GTM</span></div><div class="tal-card-meta"><span>São Paulo, BR</span><span class="dot-sep"></span><span>14 yrs</span><span class="tal-rate">$140/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="sales"></div>
         </section>
 
         <!-- Iuliia's community exists in the taxonomy but has no sample profiles yet. -->
@@ -258,22 +260,12 @@
         <!-- COPY: confirm -->
         <section class="tal-sec" id="sec-leadership">
           <h3 class="tal-sec-title">Leadership &amp; Fractional<span class="tal-sec-count">5</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="leadership"><div class="tal-card-body"><div class="tal-card-name">CFO · fractional</div><div class="tal-card-role">Scale-up, 150+ people</div><p class="tal-card-sum">Part-time finance leadership: model, runway, and the numbers a board will believe.</p><div class="sc-titles"><span class="sc-title-chip">Fractional</span><span class="sc-title-chip">Modeling</span><span class="sc-title-chip">Board</span></div><div class="tal-card-meta"><span>Toronto, CA</span><span class="dot-sep"></span><span>19 yrs</span><span class="tal-rate">$210/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="leadership"><div class="tal-card-body"><div class="tal-card-name">Chief AI officer</div><div class="tal-card-role">Regulated enterprise, 4,000+ people</div><p class="tal-card-sum">Owns the AI agenda at exec level: where it pays off, who governs it, and what you stop doing.</p><div class="sc-titles"><span class="sc-title-chip">Strategy</span><span class="sc-title-chip">Governance</span><span class="sc-title-chip">Exec</span></div><div class="tal-card-meta"><span>London, UK</span><span class="dot-sep"></span><span>17 yrs</span><span class="tal-rate">$240/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="leadership"><div class="tal-card-body"><div class="tal-card-name">AI transformation consultant</div><div class="tal-card-role">Global services group, 10,000+ people</div><p class="tal-card-sum">Takes AI from pilot to operating model: process redesign, adoption, and change management.</p><div class="sc-titles"><span class="sc-title-chip">Adoption</span><span class="sc-title-chip">Operating model</span><span class="sc-title-chip">Change</span></div><div class="tal-card-meta"><span>Bangalore, IN</span><span class="dot-sep"></span><span>12 yrs</span><span class="tal-rate">$165/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="leadership"><div class="tal-card-body"><div class="tal-card-name">CTO / CIO · fractional</div><div class="tal-card-role">Private-equity-backed group, 800+ people</div><p class="tal-card-sum">Technology leadership on a part-time basis: architecture, vendors, and the build-or-buy call.</p><div class="sc-titles"><span class="sc-title-chip">Fractional</span><span class="sc-title-chip">Architecture</span><span class="sc-title-chip">Vendors</span></div><div class="tal-card-meta"><span>Amsterdam, NL</span><span class="dot-sep"></span><span>21 yrs</span><span class="tal-rate">$225/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="leadership"><div class="tal-card-body"><div class="tal-card-name">COO</div><div class="tal-card-role">Marketplace scale-up, 400+ people</div><p class="tal-card-sum">Runs the operating cadence: hiring plan, metrics, and the systems that keep delivery honest.</p><div class="sc-titles"><span class="sc-title-chip">Operations</span><span class="sc-title-chip">Hiring</span><span class="sc-title-chip">Metrics</span></div><div class="tal-card-meta"><span>Nairobi, KE</span><span class="dot-sep"></span><span>15 yrs</span><span class="tal-rate">$180/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="leadership"></div>
         </section>
 
         <section class="tal-sec" id="sec-domain">
           <h3 class="tal-sec-title">Domain Experts<span class="tal-sec-count">3</span></h3>
-          <div class="tal-grid">
-            <div class="tal-card" data-group="domain"><div class="tal-card-body"><div class="tal-card-name">AI strategy advisor</div><div class="tal-card-role">Advises Series A to C companies</div><p class="tal-card-sum">Stands up AI functions for scaling companies: strategy, governance, and enablement.</p><div class="sc-titles"><span class="sc-title-chip">AI strategy</span><span class="sc-title-chip">Governance</span><span class="sc-title-chip">Enablement</span></div><div class="tal-card-meta"><span>Paris, FR</span><span class="dot-sep"></span><span>14 yrs</span><span class="tal-rate">$180/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="domain"><div class="tal-card-body"><div class="tal-card-name">Healthcare AI specialist</div><div class="tal-card-role">Hospital network, 7,000+ people</div><p class="tal-card-sum">Clinical domain expert who keeps medical AI accurate, compliant, and safe to ship.</p><div class="sc-titles"><span class="sc-title-chip">Clinical NLP</span><span class="sc-title-chip">Compliance</span><span class="sc-title-chip">QA</span></div><div class="tal-card-meta"><span>São Paulo, BR</span><span class="dot-sep"></span><span>9 yrs</span><span class="tal-rate">$95/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-            <div class="tal-card" data-group="domain"><div class="tal-card-body"><div class="tal-card-name">Fintech domain expert</div><div class="tal-card-role">Regulated fintech, 1,000+ people</div><p class="tal-card-sum">Payments and risk specialist who reviews models and data for a regulated industry.</p><div class="sc-titles"><span class="sc-title-chip">Risk</span><span class="sc-title-chip">Payments</span><span class="sc-title-chip">Model review</span></div><div class="tal-card-meta"><span>Accra, GH</span><span class="dot-sep"></span><span>5 yrs</span><span class="tal-rate">$85/hr</span></div><div class="tal-card-trust">Spoke with us · Rate confirmed</div></div></div>
-          </div>
+          <div class="tal-grid" data-people="domain"></div>
         </section>
 
       </div>
@@ -282,8 +274,8 @@
 </section><!-- /#browse -->
 
 <!-- 04. THE ASK — the one thing this page is for. Employers tell us what they need and
-     we build them a curated list; they do not hire from this page, and there is nothing
-     here to save or sign up for. Browsing above exists as proof that the people exist. -->
+     we build them a curated list; seeing a profile or asking for an intro needs
+     a free sign-up, so we know who is looking, at whom, and for which role. Browsing above exists as proof that the people exist. -->
 <section class="section" id="brief" style="background:var(--surface-2)">
   <div class="section-narrow">
     <div class="section-head">
@@ -325,6 +317,59 @@
 </section>
 
 </main>
+
+<!-- ONE MODAL, four views: sign up / log in, profile, request an intro, sent.
+     Shared .modal shell (PTF.initModal). Which view opens depends on whether the visitor is
+     signed in; after signing up they land on exactly what they clicked. COPY: confirm -->
+<div class="modal-scrim" id="talModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <button class="modal-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    <div class="modal-head">
+      <div class="pm-top">
+        <div class="pm-photo" id="pmPhoto"></div>
+        <div>
+          <div class="eyebrow" id="pmEyebrow" style="margin-bottom:8px"></div>
+          <div class="tal-place" id="pmPlace"></div>
+          <h2 id="pmTitle"></h2>
+          <div id="pmTrust"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-body" data-view="gate">
+      <p class="pm-text" id="gateWhy" style="margin:0 0 16px"></p>
+      <form class="auth-form" id="gateForm">
+        <div class="field-row" data-signup>
+          <div class="field"><label for="gName">Your name</label><input id="gName" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="gCompany">Company</label><input id="gCompany" type="text" autocomplete="organization" required></div>
+        </div>
+        <div class="field"><label for="gEmail">Work email</label><input id="gEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
+        <div class="field"><label for="gPass" id="gPassLabel">Create a password</label><input id="gPass" type="password" required></div>
+        <div class="field"><label for="gRole">Which role are you hiring for?</label><input id="gRole" type="text" placeholder="e.g. Senior data engineer" required></div>
+        <button class="btn btn-primary btn-block" type="submit" id="gateBtn"></button>
+      </form>
+      <p class="pm-switch"><span id="gateAlt"></span> <button type="button" id="gateSwitch"></button></p>
+    </div>
+
+    <div class="modal-body" data-view="profile" id="pmProfile"></div>
+    <div class="modal-foot" data-view="profile">
+      <div class="modal-actions"><button class="btn btn-primary" type="button" id="pmIntro">Request intro →</button></div>
+    </div>
+
+    <div class="modal-body" data-view="intro">
+      <form class="auth-form" id="introForm">
+        <div class="field"><label for="iRole">Which role are you hiring for?</label><input id="iRole" type="text" required></div>
+        <div class="field"><label for="iNote">Any notes? <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label><textarea id="iNote" rows="3" placeholder="Is there anything we or the candidate should know before we connect you?"></textarea></div>
+        <button class="btn btn-primary btn-block" type="submit">Send my request →</button>
+      </form>
+    </div>
+
+    <div class="modal-body" data-view="sent">
+      <h3 class="card-title">Request sent</h3>
+      <p class="pm-text">We will reply within one business day. We contact the person first and introduce you by email as soon as they agree.</p>
+    </div>
+  </div>
+</div>
 
 <!-- The footer was missing entirely: <main> was never closed and the page carried no
      footer mount, so it ended on the brief form. Both are the shared pattern
@@ -399,39 +444,211 @@ function sendBrief() {
   return false;
 }
 
-/* ── Talent directory: grouped sections + side jump-nav (scrollspy) + text search ── */
+/* ── THE DATA. This list is the whole contract for dev, kept short on purpose:
+      id, group        the community the person is sorted into
+      title            latest job title on LinkedIn, used as is
+      city, country    from LinkedIn
+      skills           first three
+      trust            1 profile reviewed · 2 spoke with us · 3 we know them well (set by our team)
+      years, about     from LinkedIn
+      rate             only when confirmed on a call
+    Featured people add: name, photo, badge (why we know them), helps, jobs.
+    ⚠️ In production the API must send years, rate, about, helps and jobs only to signed-in
+    employers. Here everything sits in the page because it is a prototype. ── */
+var PEOPLE = [
+  /* FEATURED · REAL PEOPLE. Copy comes from their own profile pages. Elizabeth and Deveshe
+     must both approve being featured here before launch. */
+  {"id": "elizabeth-grillo", "group": "featured", "name": "Elizabeth", "title": "Senior QA automation engineer", "city": "Buenos Aires", "country": "Argentina", "photo": "../photos/elizabeth-grillo.jpg", "badge": "Claude certified", "skills": ["Agentic AI", "Test automation", "Appium"], "trust": 3, "years": "20+", "about": "Elizabeth has spent more than 20 years in software quality, and the last five have focused on mobile test automation. At BuzzFeed, she led QA strategy and automation for apps like Tasty and Island, and built AI agent workflows that map an app's elements and write its automated tests.", "helps": ["Bringing AI agents into QA, including element mapping and automated test generation.", "Applying Claude in real workflows, with prompt engineering, evaluation of AI outputs and responsible AI practices.", "Building and maintaining automated test suites for native iOS and Android apps.", "Integrating automated tests into CI/CD pipelines and keeping them stable.", "Setting QA strategy and standards, and leading and mentoring QA teams."], "jobs": [["QA project lead and mobile QA automation engineer", "BuzzFeed", "2017 — 2026"], ["Senior mobile QA analyst", "BuzzFeed", "2015 — 2017"], ["Senior QA analyst", "Open English", "2013 — 2014"]]},
+  {"id": "deveshe-dutt", "group": "featured", "name": "Deveshe", "title": "Enterprise account manager", "city": "Goa", "country": "India", "photo": "../photos/deveshe-dutt.jpg", "badge": "12 years at PowerToFly", "skills": ["Enterprise accounts", "B2B sales", "Account expansion"], "trust": 3, "years": "11+", "about": "Deveshe has spent more than 11 years driving revenue growth across sales, business development and strategic account management, six of them carrying a quota. She sells consultatively: she starts with what a company is trying to achieve, then builds the partnership that gets them there.", "helps": ["Managing and growing enterprise accounts, from kick-off to renewal.", "Running consultative B2B sales cycles and carrying a quota.", "Building relationships with executives and HR and talent leaders.", "Finding expansion opportunities inside existing accounts.", "Writing clear pitches, proposals and client-facing content."], "jobs": [["Account manager and account executive", "PowerToFly", "2018 — 2025"], ["Business development", "PowerToFly", "2016 — 2018"], ["Talent manager", "PowerToFly", "2014 — 2016"]]},
+  /* FEATURED · INVENTED PLACEHOLDERS, the same four as on claude-certified/. Replace or delete before launch. */
+  {"id": "amara-o", "group": "featured", "name": "Amara", "title": "AI product manager", "city": "Lagos", "country": "Nigeria", "photo": "../photos/06.black-lady-etty-fidele-AzVexpHvuKY-unsplash.jpg", "badge": "Claude certified", "skills": ["AI product strategy", "AI evaluation", "Roadmapping"], "trust": 3, "years": 9, "about": "Amara has spent nine years building products for customers across Africa and Europe, and the last three bringing AI features from idea to launch. The focus is always the same: find the job people need done, then decide whether AI is the right way to do it.", "helps": ["Deciding where AI will and won't help your product.", "Writing product requirements for Claude-powered features.", "Setting up evaluations that define what good output looks like.", "Running discovery with users before anything gets built."], "jobs": [["Senior AI product manager", "Pan-African fintech company", "2023 — 2026"], ["Product manager", "Mobile payments startup", "2019 — 2023"], ["Associate product manager", "E-commerce marketplace", "2017 — 2019"]]},
+  {"id": "dev-r", "group": "featured", "name": "Dev", "title": "AI engineer", "city": "Bengaluru", "country": "India", "photo": "../photos/07.indian-man-harps-joseph-tAvpDE7fXgY-unsplash.jpg", "badge": "Claude certified", "skills": ["Claude API", "Agentic AI", "Python"], "trust": 3, "years": 8, "about": "Dev has eight years of backend engineering behind a current focus on applications built with Claude. That includes retrieval systems, tool use and agents that have to hold up in production, not only in a demo.", "helps": ["Building applications and agents on the Claude API.", "Connecting Claude to internal tools and data with MCP.", "Designing retrieval that returns the right context.", "Testing, monitoring and controlling the cost of AI systems."], "jobs": [["Senior AI engineer", "Enterprise software company", "2023 — 2026"], ["Senior backend engineer", "Logistics platform", "2020 — 2023"], ["Software engineer", "IT services firm", "2018 — 2020"]]},
+  {"id": "anya-l", "group": "featured", "name": "Anya", "title": "Solutions architect", "city": "Warsaw", "country": "Poland", "photo": "../photos/12.european-lady-city-hive-Exp0ETFrQng-unsplash.jpg", "badge": "Claude certified", "skills": ["Solution design", "Claude integrations", "AWS"], "trust": 3, "years": 11, "about": "Anya has spent eleven years helping companies turn business needs into systems that work, most recently in banking and insurance. Regulated industries taught Anya to treat security and compliance as design inputs from day one.", "helps": ["Designing how Claude fits into your existing systems.", "Moving AI pilots into production.", "Preparing AI projects for security and compliance review.", "Running workshops that align business and technical teams."], "jobs": [["Lead solutions architect", "European insurance group", "2022 — 2026"], ["Solutions architect", "Cloud consultancy", "2018 — 2022"], ["Systems engineer", "Retail bank", "2015 — 2018"]]},
+  {"id": "rafael-m", "group": "featured", "name": "Rafael", "title": "Enterprise AI architect", "city": "Mexico City", "country": "Mexico", "photo": "../photos/13.latino-old-man-christian-buehner-h0_elok-uKI-unsplash.jpg", "badge": "Claude certified", "skills": ["AI governance", "Agentic AI", "Multi-agent systems"], "trust": 3, "years": 22, "about": "Rafael has led enterprise technology programs for more than two decades, across telecoms, retail and financial services. The last four years have gone to AI: where it belongs in a large organization, who owns it and how to keep it safe at scale.", "helps": ["Setting an enterprise AI architecture and roadmap.", "Designing multi-agent systems for complex workflows.", "Building AI governance that teams can actually follow.", "Advising executives on AI investment and risk."], "jobs": [["Enterprise AI architect", "Multinational retail group", "2022 — 2026"], ["Chief architect", "Telecoms operator", "2015 — 2022"], ["Senior IT architect", "Financial services firm", "2004 — 2015"]]},
+  /* EVERYONE ELSE · SAMPLE DATA, not real people. Anonymised: no name, no photo. */
+  {"id": "aiml-1", "group": "aiml", "title": "Senior machine learning engineer", "city": "Bengaluru", "country": "India", "skills": ["PyTorch", "RAG", "LLMs"], "trust": 2, "years": 9, "rate": "$95/hr", "about": "Ships production LLM features end-to-end: retrieval, fine-tuning, and eval pipelines."},
+  {"id": "aiml-2", "group": "aiml", "title": "NLP engineer", "city": "Singapore", "country": "Singapore", "skills": ["NLP", "Transformers", "PyTorch"], "trust": 2, "years": 7, "rate": "$100/hr", "about": "Fine-tunes and serves language models: tokenization, training, and latency work."},
+  {"id": "aiml-3", "group": "aiml", "title": "Computer vision engineer", "city": "Mexico City", "country": "Mexico", "skills": ["Computer vision", "ONNX", "Edge ML"], "trust": 2, "years": 7, "rate": "$92/hr", "about": "Real-time vision models on-device: data pipeline through quantized deploy."},
+  {"id": "data-1", "group": "data", "title": "Data engineer", "city": "Barcelona", "country": "Spain", "skills": ["Spark", "Airflow", "dbt"], "trust": 2, "years": 8, "rate": "$102/hr", "about": "Builds batch and streaming pipelines that keep analytics and ML fed with clean data."},
+  {"id": "data-2", "group": "data", "title": "Data engineer", "city": "Chicago", "country": "United States", "skills": ["SQL", "Snowflake", "Airflow"], "trust": 2, "years": 6, "rate": "$98/hr", "about": "Owns ingestion, feature pipelines, and the warehouse teams build every metric on."},
+  {"id": "data-3", "group": "data", "title": "Senior data engineer, streaming", "city": "Accra", "country": "Ghana", "skills": ["Kafka", "Spark", "Flink"], "trust": 2, "years": 6, "rate": "$88/hr", "about": "Real-time event pipelines at scale: the plumbing behind live dashboards and models."},
+  {"id": "data-4", "group": "data", "title": "Data architect", "city": "Berlin", "country": "Germany", "skills": ["Lakehouse", "dbt", "Modeling"], "trust": 2, "years": 11, "rate": "$110/hr", "about": "Designs the warehouse and lakehouse models that keep data trustworthy as you scale."},
+  {"id": "data-5", "group": "data", "title": "Data platform architect", "city": "Bogotá", "country": "Colombia", "skills": ["Warehousing", "dbt", "APIs"], "trust": 2, "years": 7, "rate": "$98/hr", "about": "Blueprints the data platform other teams build on: warehousing, contracts, and APIs."},
+  {"id": "data-6", "group": "data", "title": "Data architect", "city": "Amsterdam", "country": "Netherlands", "skills": ["Snowflake", "Modeling", "Cost"], "trust": 2, "years": 9, "rate": "$112/hr", "about": "Modeling, storage strategy, and cost — the structure under a healthy data platform."},
+  {"id": "data-7", "group": "data", "title": "Analytics lead", "city": "London", "country": "United Kingdom", "skills": ["BI", "SQL", "Experimentation"], "trust": 2, "years": 9, "rate": "$108/hr", "about": "Turns product questions into decisions: experiment design, metrics, and the story behind them."},
+  {"id": "data-8", "group": "data", "title": "BI analyst", "city": "Dubai", "country": "United Arab Emirates", "skills": ["Looker", "Dashboards", "SQL"], "trust": 2, "years": 6, "rate": "$78/hr", "about": "Builds the dashboards and self-serve reporting a team actually checks every morning."},
+  {"id": "data-9", "group": "data", "title": "Analytics engineer", "city": "Toronto", "country": "Canada", "skills": ["dbt", "SQL", "Metrics"], "trust": 2, "years": 5, "rate": "$88/hr", "about": "Owns the semantic layer: clean, tested metrics everyone can trust and reuse."},
+  {"id": "data-10", "group": "data", "title": "Data governance lead", "city": "Lima", "country": "Peru", "skills": ["Quality", "Lineage", "Policy"], "trust": 2, "years": 8, "rate": "$72/hr", "about": "Sets the guidelines, lineage, and quality gates that keep data compliant and usable."},
+  {"id": "data-11", "group": "data", "title": "Data quality specialist", "city": "Casablanca", "country": "Morocco", "skills": ["Cataloguing", "QA", "Taxonomy"], "trust": 2, "years": 5, "rate": "$68/hr", "about": "Cataloguing, validation, and the taxonomies your training and reporting data depend on."},
+  {"id": "data-12", "group": "data", "title": "Data steward", "city": "Madrid", "country": "Spain", "skills": ["MDM", "Lineage", "Compliance"], "trust": 2, "years": 9, "rate": "$76/hr", "about": "Owns definitions and access across teams: one source of truth, documented and enforced."},
+  {"id": "software-1", "group": "software", "title": "Software engineer", "city": "Atlanta", "country": "United States", "skills": ["TypeScript", "APIs", "Agents"], "trust": 2, "years": 6, "rate": "$90/hr", "about": "Full-stack engineer shipping reliable services and agentic features into production."},
+  {"id": "software-2", "group": "software", "title": "Frontend engineer", "city": "Stockholm", "country": "Sweden", "skills": ["React", "Design systems", "a11y"], "trust": 2, "years": 8, "rate": "$100/hr", "about": "Builds accessible, fast interfaces and the design systems that keep them consistent."},
+  {"id": "software-3", "group": "software", "title": "Staff software engineer", "city": "Madrid", "country": "Spain", "skills": ["Architecture", "Go", "Scaling"], "trust": 2, "years": 18, "rate": "$175/hr", "about": "Architecture and scaling for high-traffic systems — and mentoring the team that runs them."},
+  {"id": "cloud-1", "group": "cloud", "title": "MLOps engineer", "city": "Lisbon", "country": "Portugal", "skills": ["Kubernetes", "Terraform", "MLflow"], "trust": 2, "years": 10, "rate": "$115/hr", "about": "Builds the infrastructure that keeps services and models live: CI/CD and cost control."},
+  {"id": "cloud-2", "group": "cloud", "title": "Infrastructure engineer", "city": "Dublin", "country": "Ireland", "skills": ["GPUs", "Terraform", "CI/CD"], "trust": 2, "years": 8, "rate": "$110/hr", "about": "GPU orchestration and CI/CD — keeps training and inference fast and affordable."},
+  {"id": "cloud-3", "group": "cloud", "title": "DevOps engineer", "city": "Austin", "country": "United States", "skills": ["Kubernetes", "IaC", "Observability"], "trust": 2, "years": 6, "rate": "$90/hr", "about": "Kubernetes, observability, and IaC — the reliable platform your team ships on."},
+  {"id": "security-1", "group": "security", "title": "Red team security engineer", "city": "Prague", "country": "Czechia", "skills": ["Pentesting", "Threat modeling", "AppSec"], "trust": 2, "years": 7, "rate": "$92/hr", "about": "Adversarial testing and threat modeling — finds the failure modes before attackers do."},
+  {"id": "security-2", "group": "security", "title": "Application security engineer", "city": "Berlin", "country": "Germany", "skills": ["AppSec", "SAST", "Cloud sec"], "trust": 2, "years": 8, "rate": "$98/hr", "about": "AppSec, SAST, and cloud hardening baked into how your team ships, not bolted on after."},
+  {"id": "security-3", "group": "security", "title": "Security detection analyst", "city": "Nairobi", "country": "Kenya", "skills": ["SIEM", "Threat hunting", "IR"], "trust": 2, "years": 7, "rate": "$85/hr", "about": "Threat hunting, SIEM, and incident response — eyes on your systems around the clock."},
+  {"id": "product-1", "group": "product", "title": "AI product manager", "city": "Lagos", "country": "Nigeria", "skills": ["Product strategy", "Evals", "Roadmap"], "trust": 2, "years": 8, "rate": "$105/hr", "about": "Takes AI products from prototype to launch: scoping, evals, and the cross-functional glue."},
+  {"id": "product-2", "group": "product", "title": "Product manager, AI", "city": "Mexico City", "country": "Mexico", "skills": ["Discovery", "Research", "Roadmap"], "trust": 2, "years": 7, "rate": "$94/hr", "about": "Discovery, prototyping, and research — validates fast and ships what tests well."},
+  {"id": "product-3", "group": "product", "title": "Group product manager", "city": "New York", "country": "United States", "skills": ["Platform", "APIs", "Strategy"], "trust": 2, "years": 16, "rate": "$170/hr", "about": "Sets product direction for AI platforms: strategy, APIs, and the teams that deliver them."},
+  {"id": "sales-1", "group": "sales", "title": "Sales development representative", "city": "Manila", "country": "Philippines", "skills": ["Outbound", "Qualification", "CRM"], "trust": 2, "years": 4, "rate": "$45/hr", "about": "Builds pipeline from a cold list: sequencing, qualification, and booked meetings that hold."},
+  {"id": "sales-2", "group": "sales", "title": "Account executive", "city": "Austin", "country": "United States", "skills": ["Mid-market", "Discovery", "Closing"], "trust": 2, "years": 7, "rate": "$75/hr", "about": "Owns mid-market deals end-to-end: discovery, multi-threading, and close."},
+  {"id": "sales-3", "group": "sales", "title": "VP of sales", "city": "São Paulo", "country": "Brazil", "skills": ["Forecasting", "Coaching", "GTM"], "trust": 2, "years": 14, "rate": "$140/hr", "about": "Hires and coaches the team, sets the forecast, and fixes the motion that is leaking."},
+  {"id": "leadership-1", "group": "leadership", "title": "Fractional CFO", "city": "Toronto", "country": "Canada", "skills": ["Fractional", "Modeling", "Board"], "trust": 2, "years": 19, "rate": "$210/hr", "about": "Part-time finance leadership: model, runway, and the numbers a board will believe."},
+  {"id": "leadership-2", "group": "leadership", "title": "Chief AI officer", "city": "London", "country": "United Kingdom", "skills": ["Strategy", "Governance", "Exec"], "trust": 2, "years": 17, "rate": "$240/hr", "about": "Owns the AI agenda at exec level: where it pays off, who governs it, and what you stop doing."},
+  {"id": "leadership-3", "group": "leadership", "title": "AI transformation consultant", "city": "Bengaluru", "country": "India", "skills": ["Adoption", "Operating model", "Change"], "trust": 2, "years": 12, "rate": "$165/hr", "about": "Takes AI from pilot to operating model: process redesign, adoption, and change management."},
+  {"id": "leadership-4", "group": "leadership", "title": "Fractional CTO", "city": "Amsterdam", "country": "Netherlands", "skills": ["Fractional", "Architecture", "Vendors"], "trust": 2, "years": 21, "rate": "$225/hr", "about": "Technology leadership on a part-time basis: architecture, vendors, and the build-or-buy call."},
+  {"id": "leadership-5", "group": "leadership", "title": "Chief operating officer", "city": "Nairobi", "country": "Kenya", "skills": ["Operations", "Hiring", "Metrics"], "trust": 2, "years": 15, "rate": "$180/hr", "about": "Runs the operating cadence: hiring plan, metrics, and the systems that keep delivery honest."},
+  {"id": "domain-1", "group": "domain", "title": "AI strategy advisor", "city": "Paris", "country": "France", "skills": ["AI strategy", "Governance", "Enablement"], "trust": 2, "years": 14, "rate": "$180/hr", "about": "Stands up AI functions for scaling companies: strategy, governance, and enablement."},
+  {"id": "domain-2", "group": "domain", "title": "Healthcare AI specialist", "city": "São Paulo", "country": "Brazil", "skills": ["Clinical NLP", "Compliance", "QA"], "trust": 2, "years": 9, "rate": "$95/hr", "about": "Clinical domain expert who keeps medical AI accurate, compliant, and safe to ship."},
+  {"id": "domain-3", "group": "domain", "title": "Fintech domain expert", "city": "Accra", "country": "Ghana", "skills": ["Risk", "Payments", "Model review"], "trust": 2, "years": 5, "rate": "$85/hr", "about": "Payments and risk specialist who reviews models and data for a regulated industry."}
+];
+
+/* ── Talent directory: cards, search, location, trust, modal ── */
 (function () {
   var groups = document.getElementById('talGroups');
   if (!groups) return;
+  var $ = function (id) { return document.getElementById(id); };
   var secs = [].slice.call(groups.querySelectorAll('.tal-sec'));
   var navLinks = [].slice.call(document.querySelectorAll('#talFilter a[href^="#sec-"]'));
-  var search = document.getElementById('talSearch');
-  var clearBtn = document.getElementById('talSearchClear');
-  var searchWrap = clearBtn ? clearBtn.closest('.ev-search-wrap') : null;
-  var empty = document.getElementById('talEmpty');
-  var count = document.getElementById('talCount');
+  var search = $('talSearch'), loc = $('talLoc'), clearBtn = $('talSearchClear');
+  var searchWrap = clearBtn.closest('.ev-search-wrap');
+  var empty = $('talEmpty'), count = $('talCount');
+  var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9z"/><circle cx="12" cy="9" r="2.5"/></svg>';
+  var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+  // check = we read the profile · video call = we spoke · heart = we know them
+  var TRUST_ICON = {
+    1: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>',
+    2: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z"/></svg>',
+    3: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>'
+  };
+  var TRUST = { 1: 'Profile reviewed', 2: 'Spoke with us', 3: 'We know them well' };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function where(p) { return p.city === p.country ? p.city : p.city + ', ' + p.country; }
+  function place(p) { return p.name ? esc(p.name + ' from ' + where(p)) : PIN + '<span>' + esc(where(p)) + '</span>'; }
+  function trust(n) {
+    return '<span class="trust">' + TRUST_ICON[n] + TRUST[n] + '</span>';
+  }
+  function chips(p) { return '<div class="sc-titles">' + p.skills.map(function (s) { return '<span class="sc-title-chip">' + esc(s) + '</span>'; }).join('') + '</div>'; }
+  function card(p) {
+    return '<div class="tal-card" data-id="' + p.id + '">' +
+      (p.photo ? '<div class="tal-card-photo" role="img" aria-label="' + esc(p.name) + '" style="background-image:url(\'' + p.photo + '\')"></div>' : '') +
+      '<div class="tal-card-body"><div class="tal-place">' + place(p) + '</div><div class="tal-card-name">' + esc(p.title) + '</div>' +
+      (p.badge ? '<span class="sc-badge sc-badge-green tal-badge">' + esc(p.badge) + '</span>' : '') + chips(p) +
+      '<div class="tal-foot">' + trust(p.trust) + '<div class="tal-actions">' +
+      '<button class="btn btn-sm" type="button" data-modal="talModal" data-want="intro">Request intro</button>' +
+      '<button class="ev-row-link tal-more" type="button" data-modal="talModal" data-want="profile">See profile →</button>' +
+      '</div></div></div></div>';
+  }
+  var byPerson = {};
+  PEOPLE.forEach(function (p) { byPerson[p.id] = p; });
+  [].forEach.call(groups.querySelectorAll('[data-people]'), function (g) {
+    g.innerHTML = PEOPLE.filter(function (p) { return p.group === g.dataset.people; }).map(card).join('');
+  });
+  $('trustKey').insertAdjacentHTML('beforeend', [1, 2, 3].map(trust).join(''));
+
+  /* location options: each region, then its countries */
+  var REGIONS = {
+    'North America': ['United States', 'Canada'],
+    'Latin America': ['Mexico', 'Colombia', 'Peru', 'Brazil', 'Argentina'],
+    'Europe': ['Spain', 'Germany', 'Netherlands', 'United Kingdom', 'Sweden', 'Portugal', 'Ireland', 'Czechia', 'France', 'Poland'],
+    'Africa & Middle East': ['Ghana', 'Morocco', 'Kenya', 'Nigeria', 'United Arab Emirates'],
+    'Asia': ['India', 'Singapore', 'Philippines']
+  };
+  Object.keys(REGIONS).forEach(function (r) {
+    var here = REGIONS[r].filter(function (c) { return PEOPLE.some(function (p) { return p.country === c; }); }).sort();
+    if (!here.length) return;
+    var og = document.createElement('optgroup'); og.label = r;
+    og.appendChild(new Option('Anywhere in ' + r, 'r:' + r));
+    here.forEach(function (c) { og.appendChild(new Option(c, c)); });
+    loc.appendChild(og);
+  });
 
   function apply() {
-    var q = (search && search.value || '').trim().toLowerCase();
-    var shown = 0;
+    var q = search.value.trim().toLowerCase(), l = loc.value, shown = 0;
     secs.forEach(function (sec) {
       var visible = 0;
       [].forEach.call(sec.querySelectorAll('.tal-card'), function (c) {
-        var ok = !q || c.textContent.toLowerCase().indexOf(q) !== -1;
+        var p = byPerson[c.dataset.id];
+        var text = [p.name, p.title, p.city, p.country, p.badge].concat(p.skills).join(' ').toLowerCase();
+        var ok = (!q || text.indexOf(q) !== -1) &&
+                 (!l || (l.indexOf('r:') === 0 ? REGIONS[l.slice(2)].indexOf(p.country) !== -1 : p.country === l));
         c.classList.toggle('is-hidden', !ok);
         if (ok) { visible++; shown++; }
       });
-      // a community with no sample profiles yet still shows itself, unless a search is on
-      sec.classList.toggle('is-hidden', visible === 0 && !(sec.dataset.empty && !q));
+      var n = sec.querySelector('.tal-sec-count'); if (n) n.textContent = visible;
+      // a community with no sample profiles yet still shows itself, unless a filter is on
+      sec.classList.toggle('is-hidden', visible === 0 && !(sec.dataset.empty && !q && !l));
     });
-    if (empty) empty.classList.toggle('show', shown === 0);
-    // v2 (Mara): "vetted" moves up into the hero, so the count is plain.
-    if (count) count.textContent = shown + (shown === 1 ? ' expert' : ' experts');
-    if (searchWrap) searchWrap.classList.toggle('has-value', !!q);
+    empty.classList.toggle('show', shown === 0);
+    count.textContent = shown + (shown === 1 ? ' expert' : ' experts');
+    searchWrap.classList.toggle('has-value', !!q);
   }
-  if (search) search.addEventListener('input', apply);
-  if (clearBtn) clearBtn.addEventListener('click', function () { if (search) { search.value = ''; search.focus(); } apply(); });
+  search.addEventListener('input', apply);
+  loc.addEventListener('change', apply);
+  clearBtn.addEventListener('click', function () { search.value = ''; search.focus(); apply(); });
   apply();
+
+  /* ── Modal. `employer` is who is looking (null until they sign up or log in). Prototype:
+        kept in memory only and never sent, so a refresh signs you out. In production each
+        step logs: who (name, company, email) · person id · profile or intro · role hiring for. ── */
+  var modal = $('talModal'), employer = null, person = null, want = 'profile', login = false;
+  function view(v) {
+    [].forEach.call(modal.querySelectorAll('[data-view]'), function (e) { e.hidden = e.dataset.view !== v; });
+    $('pmEyebrow').textContent = { gate: login ? 'Log in' : 'Sign up free', profile: person.badge || 'Expert profile', intro: 'Request an intro', sent: 'Request an intro' }[v];
+    if (v === 'gate') gate();
+    if (v === 'intro') $('iRole').value = employer.role;
+    var body = modal.querySelector('.modal-body:not([hidden])'); if (body) body.scrollTop = 0;
+  }
+  function gate() {
+    $('gateWhy').textContent = (login ? 'Log in' : 'Create a free employer account') +
+      (want === 'intro' ? ' to request this intro.' : ' to see the full profile.');
+    var su = modal.querySelector('[data-signup]'); su.hidden = login;
+    [].forEach.call(su.querySelectorAll('input'), function (i) { i.disabled = login; });
+    $('gPassLabel').textContent = login ? 'Password' : 'Create a password';
+    $('gPass').autocomplete = login ? 'current-password' : 'new-password';
+    $('gateBtn').textContent = (login ? 'Log in' : 'Sign up') + (want === 'intro' ? ' and continue →' : ' and see profile →');
+    $('gateAlt').textContent = login ? 'New to PowerToFly?' : 'Already have an account?';
+    $('gateSwitch').textContent = login ? 'Sign up' : 'Log in';
+  }
+  function fill(p) {
+    $('pmPhoto').hidden = !p.photo;
+    $('pmPhoto').style.backgroundImage = p.photo ? "url('" + p.photo + "')" : '';
+    $('pmPlace').innerHTML = place(p);
+    $('pmTitle').textContent = p.title;
+    $('pmTrust').innerHTML = trust(p.trust);
+  }
+  // built only once signed in, so the gate never has the profile sitting behind it
+  function profile(p) {
+    var h = '<h3 class="card-title">About</h3><p class="pm-text">' + esc(p.about) + '</p>' +
+      '<div class="prof-meta"><span>' + p.years + ' years of experience</span>' + (p.rate ? '<span class="dot-sep"></span><span>' + esc(p.rate) + ', rate confirmed</span>' : '') + '</div>' +
+      '<h3 class="card-title">Skills</h3><div style="margin-top:12px">' + chips(p) + '</div>';
+    if (p.helps) h += '<h3 class="card-title">What ' + esc(p.name) + ' can help with</h3><ul class="prof-do">' + p.helps.map(function (x) { return '<li>' + CHECK + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>';
+    if (p.jobs) h += '<h3 class="card-title">Experience</h3><div class="prof-exp">' + p.jobs.map(function (j) { return '<div class="prof-exp-row"><div><div class="prof-exp-role">' + esc(j[0]) + '</div><div class="prof-exp-co">' + esc(j[1]) + '</div></div><div class="prof-exp-when">' + esc(j[2]) + '</div></div>'; }).join('') + '</div>';
+    if (!p.name) h += '<h3 class="card-title">Name and photo</h3><p class="pm-text">We share these once the person agrees to an intro.</p>';
+    $('pmProfile').innerHTML = h;
+  }
+  function go() { if (want === 'profile') profile(person); view(want); }
+
+  groups.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-want]'); if (!b) return;
+    person = byPerson[b.closest('.tal-card').dataset.id]; want = b.dataset.want; login = false;
+    $('pmProfile').innerHTML = ''; $('iNote').value = '';
+    fill(person);
+    if (employer) go(); else view('gate');
+  });
+  $('gateSwitch').addEventListener('click', function () { login = !login; view('gate'); });
+  $('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    employer = { name: $('gName').value, company: $('gCompany').value, email: $('gEmail').value, role: $('gRole').value };
+    $('gPass').value = '';
+    go();
+  });
+  $('pmIntro').addEventListener('click', function () { want = 'intro'; go(); });
+  $('introForm').addEventListener('submit', function (e) { e.preventDefault(); employer.role = $('iRole').value; view('sent'); });
 
   if ('IntersectionObserver' in window && navLinks.length) {
     var byId = {};
