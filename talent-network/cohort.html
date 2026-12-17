@@ -489,7 +489,9 @@
           <label>Any notes? <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label>
           <textarea rows="3" placeholder="Is there anything we or the candidate should know before we connect you?"></textarea>
         </div>
-        <label class="check-row agree-row rail-agree"><input type="checkbox" class="check-box" id="agreeIntro" onchange="document.getElementById('introBtn').disabled=!this.checked"><span>I agree not to contact candidates directly until PowerToFly makes the introduction.</span></label>
+        <!-- COPY: confirm with Mara; Milena to supply the real terms and fees. Same promise as the
+             Browse Talent sign-up: it still holds after the introduction (Milena, 2026-12-17). -->
+        <label class="check-row agree-row rail-agree"><input type="checkbox" class="check-box" id="agreeIntro" onchange="document.getElementById('introBtn').disabled=!this.checked"><span>I agree to the <a href="#">Terms</a>, and to contact and hire anyone I find here through PowerToFly.</span></label>
         <button class="btn btn-primary btn-block" id="introBtn" type="submit" disabled>Submit intro request →</button>
       </form>
 
@@ -507,6 +509,8 @@
 
 
 <!-- 04. NOBODY QUITE RIGHT — the second thing a client can do here, also inline -->
+<!-- DEV: DO NOT BUILD THIS SECTION YET. Milena wants to talk it through first (2026-12-17): a client
+     on a private list may not need it, and it may belong on the public lists instead. -->
 <section class="section" id="needs">
   <div class="section-narrow">
     <div class="section-head">
