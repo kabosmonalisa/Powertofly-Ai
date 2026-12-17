@@ -42,7 +42,6 @@
 .tal-ring { width: 88px; height: 88px; flex: none; border-radius: var(--r-pill); border: 3px solid transparent; margin-bottom: 14px;
   background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--iri-cyan), var(--iri-green) 50%, var(--iri-lime)) border-box; }
 .tal-ring img { display: block; width: 100%; height: 100%; padding: 3px; box-sizing: border-box; border-radius: var(--r-pill); object-fit: cover; }
-.pm-top .tal-ring { width: 120px; height: 120px; margin: 0; }
 .tal-place { display: flex; align-items: flex-start; gap: 5px; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--ink-2); margin-bottom: 6px; }
 .tal-place svg { width: 16px; height: 16px; flex: none; margin: 1px 0 0 -2px; fill: currentColor; }
 .tal-badge { align-self: flex-start; margin-top: 10px; }
@@ -53,7 +52,7 @@
 .tal-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
 .tal-more { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
 /* Trust level: one icon per level + words. Icons are from ds/_icons.html, small = plain single colour. */
-.trust { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.trust { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .trust svg { width: 18px; height: 18px; flex: none; fill: var(--accent); }
 .trust-key { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin: 0 0 32px; font-size: 13px; color: var(--ink-3); }
 /* search + location side by side; both are the shared .ev-search field */
@@ -61,27 +60,40 @@
 .tal-find > * { flex: 1 1 240px; margin: 0; }
 .tal-find select.ev-search { margin: 0; max-width: 380px; cursor: pointer; appearance: none; -webkit-appearance: none; padding-right: 40px;
   background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
-/* profile / sign-up modal: layout only, type comes from .card-title and the .prof-* classes */
-.pm-top { display: flex; gap: 22px; align-items: flex-start; }
-.pm-photo { width: 132px; flex: none; aspect-ratio: 4 / 5; border-radius: var(--r-xl); background: var(--surface-2) center 22% / cover; }
-.pm-top .tal-place { font-size: 14.5px; }
-#talModal h2 { font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.03em; line-height: 1.12; color: var(--ink); margin: 0 0 12px; }
-.pm-text { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); margin: 8px 0 0; }
-.modal-body .card-title:not(:first-child) { margin-top: 26px; }
-.modal-body .prof-do, .modal-body .prof-exp { margin-top: 12px; }
+/* Profile / sign-up modal. One layout for every step: the person on the left, one task on the right.
+   ONLY the two-column split lives here. Everything inside is the system: .modal.modal-lg, the sign-up
+   kit (.auth-heading / .auth-sub / .auth-form / .auth-note / .auth-fineprint), .eyebrow, .card-title
+   and .prof-*. Padding = the modal's own 34px (28/22px on phones). */
+#talModal .modal { overflow: hidden; }
+.pm-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; flex: 1 1 auto; }
+.pm-side { background: var(--surface-2); border-right: 1px solid var(--line); padding: 34px; overflow-y: auto; }
+.pm-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.pm-main .modal-body { padding: 34px; flex: 1 1 auto; }
+.pm-main .auth-heading, .pm-main .card-title:first-child { padding-right: 34px; } /* clear of the X */
+.pm-side .tal-ring, .pm-photo { width: 120px; margin: 0 0 18px; }
+.pm-side .tal-ring { height: 120px; }
+.pm-photo { aspect-ratio: 1; border-radius: var(--r-xl); background: var(--surface-2) center 18% / cover; }
+.pm-extra { margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--line); }
+.pm-extra .prof-meta { margin: 0 0 12px; }
+/* the locked list is a teaser, not reading text: caption size, so each item stays on one line (Lizu, 2026-12-17) */
+.pm-extra .eyebrow { margin-bottom: 12px; }
+#gateLocked { gap: 8px; } #gateLocked li { gap: 8px; font-size: 14px; } #gateLocked svg { width: 18px; height: 18px; }
+.pm-text { font-size: 16px; line-height: 1.65; color: var(--ink-2); margin-top: 8px; } /* same as .prof-body p */
+.pm-main .card-title:not(:first-child) { margin-top: 26px; }
+.pm-main .prof-do, .pm-main .prof-exp { margin-top: 12px; }
+#talModal form button[type="submit"] { margin-top: 18px; } /* same as the brief form below */
 .tal-card .btn:disabled, #pmIntro:disabled { opacity: .5; pointer-events: none; } /* intro already requested */
-.modal-foot .auth-fineprint { text-align: left; }
-.pm-go { justify-content: space-between; } .pm-go .pm-switch { margin: 0; }
-/* wide modal: who they are on the left, what you do or read on the right */
-.pm-cols { display: grid; gap: 26px; align-items: start; } .pm-cols > * { min-width: 0; }
-@media (min-width: 761px) { .pm-cols { grid-template-columns: 1fr 1.15fr; gap: 44px; } }
-.pm-cols .card-title:first-child { margin-top: 0; }
-.pm-similar .prof-exp-row { align-items: center; padding: 14px 0; }
-.pm-similar button { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
-.pm-switch { margin-top: 14px; font-size: 14px; color: var(--ink-3); text-align: center; }
-.pm-switch button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
-/* phone: drop what the card already said, so the form is in view without scrolling */
-@media (max-width: 640px) { .pm-recap { display: none; } .pm-go .btn { width: 100%; justify-content: center; } .pm-go .pm-switch { width: 100%; } .modal-foot .auth-fineprint { text-align: center; } .pm-top { gap: 16px; } .pm-photo { width: 92px; } .pm-top .tal-ring { width: 88px; height: 88px; } #talModal h2 { font-size: 23px; } }
+.pm-similar .prof-exp-row { align-items: center; }
+/* phone: the person becomes a short header on top and the whole sheet scrolls as one */
+@media (max-width: 760px) {
+  .pm-split { display: block; overflow-y: auto; }
+  .pm-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 28px 22px 20px; overflow: visible; }
+  .pm-who { display: flex; gap: 16px; align-items: center; padding-right: 34px; }
+  .pm-side .tal-ring, .pm-photo { width: 76px; margin: 0; flex: none; } .pm-side .tal-ring { height: 76px; }
+  .pm-extra { margin-top: 18px; padding-top: 18px; }
+  .pm-main { display: block; } .pm-main .modal-body { padding: 28px 22px; overflow: visible; }
+  .pm-main .modal-foot { position: sticky; bottom: 0; background: var(--bg); }
+}
 .tal-empty { color: var(--ink-3); font-size: 15px; padding: 32px 0; display: none; }
 .tal-empty.show { display: block; }
 [hidden] { display: none !important; }
@@ -337,32 +349,32 @@
 <div class="modal-scrim" id="talModal" hidden>
   <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
     <button class="modal-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
-    <div class="modal-head">
-      <div class="pm-top">
-        <div class="pm-photo" id="pmPhoto"></div>
-        <div class="tal-ring" id="pmRing"><img src="data:," alt="Blurred photo"></div>
-        <div>
-          <div class="eyebrow" id="pmEyebrow" style="margin-bottom:8px"></div>
-          <div class="tal-place" id="pmPlace"></div>
-          <h2 id="pmTitle"></h2>
-          <div id="pmTrust"></div>
-        </div>
-      </div>
-    </div>
-
     <!-- CAPTURE FLOW (Lizu, 2026-12-17). Both buttons need a real employer account: name, company,
          work email, password, and the role they hire for. See profile shows the person first and
          names what is locked. Request intro signs up and sends the request in one form. Once signed
          in, nothing already given is asked again. -->
-    <div class="modal-body" data-view="gate">
-      <div class="pm-cols">
-        <div>
-          <div id="gatePreview"></div>
-          <h3 class="card-title">In the full profile</h3>
+    <div class="pm-split">
+      <aside class="pm-side">
+        <div class="pm-who">
+          <div class="pm-photo" id="pmPhoto"></div>
+          <div class="tal-ring" id="pmRing"><img src="data:," alt="Blurred photo"></div>
+          <div>
+            <div class="tal-place" id="pmPlace"></div>
+            <h2 class="auth-heading auth-heading--sm" id="pmTitle"></h2>
+            <div id="pmTrust"></div>
+          </div>
+        </div>
+        <div class="pm-extra" data-view="gate">
+          <h3 class="eyebrow">In the full profile</h3>
           <ul class="prof-do" id="gateLocked"></ul>
         </div>
-        <div>
-          <h3 class="card-title" style="margin-bottom:14px">Create your free employer account</h3>
+        <div class="pm-extra" data-view="profile" id="pmFacts"></div>
+      </aside>
+
+      <div class="pm-main">
+        <div class="modal-body" data-view="gate">
+          <h3 class="auth-heading" id="gateTitle"></h3>
+          <p class="auth-sub">Create your free employer account to open it.</p>
           <form class="auth-form" id="gateForm">
           <div class="field-row">
             <div class="field"><label for="gName">Your name</label><input id="gName" type="text" autocomplete="name" required></div>
@@ -372,41 +384,36 @@
             <div class="field"><label for="gEmail">Work email</label><input id="gEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
             <div class="field"><label for="gPass">Create a password</label><input id="gPass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
           </div>
-          <div class="field"><label for="gRole">Role you're hiring for</label><input id="gRole" type="text" placeholder="e.g. Senior data engineer" required></div>
+            <div class="field"><label for="gRole">Role you're hiring for</label><input id="gRole" type="text" placeholder="e.g. Senior data engineer" required></div>
+            <button class="btn btn-primary btn-block" type="submit">Sign up and see profile →</button>
           </form>
+          <p class="auth-note">Already have an account? <a href="#" data-login>Log in</a></p>
+          <p class="auth-fineprint">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
         </div>
-      </div>
-    </div>
-    <div class="modal-foot" data-view="gate">
-      <div class="modal-actions pm-go"><button class="btn btn-primary" type="submit" form="gateForm">Sign up and see profile →</button>
-        <p class="pm-switch">Already have an account? <button type="button" data-login>Log in</button></p></div>
-      <p class="auth-fineprint">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
-    </div>
 
-    <div class="modal-body" data-view="login">
-      <h3 class="card-title" style="margin-bottom:14px">Log in to your employer account</h3>
-      <form class="auth-form" id="loginForm">
-        <div class="field-row">
-          <div class="field"><label for="lEmail">Work email</label><input id="lEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
-          <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+        <div class="modal-body" data-view="login">
+          <h3 class="auth-heading">Log in</h3>
+          <p class="auth-sub">Use your employer account.</p>
+          <form class="auth-form" id="loginForm">
+            <div class="field"><label for="lEmail">Work email</label><input id="lEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
+            <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+            <button class="btn btn-primary btn-block" type="submit">Log in →</button>
+          </form>
+          <p class="auth-note">New to PowerToFly? <a href="#" id="loginBack">Sign up free</a></p>
+          <!-- dev: point at the real reset page -->
+          <p class="auth-note" style="margin-top:10px"><a href="#">Forgot password?</a></p>
         </div>
-      </form>
-    </div>
-    <div class="modal-foot" data-view="login">
-      <div class="modal-actions pm-go"><button class="btn btn-primary" type="submit" form="loginForm">Log in →</button>
-        <p class="pm-switch">New to PowerToFly? <button type="button" id="loginBack">Sign up free</button></p></div>
-    </div>
 
-    <div class="modal-body" data-view="profile" id="pmProfile"></div>
-    <div class="modal-foot" data-view="profile">
-      <div class="modal-actions pm-go"><button class="btn btn-primary" type="button" id="pmIntro">Request intro →</button></div>
-    </div>
+        <div class="modal-body" data-view="profile" id="pmProfile"></div>
+        <div class="modal-foot" data-view="profile">
+          <div class="modal-actions"><button class="btn btn-primary btn-block" type="button" id="pmIntro">Request intro →</button></div>
+        </div>
 
-    <div class="modal-body" data-view="intro">
-      <form class="auth-form" id="introForm">
-        <div id="iAccount">
-          <h3 class="card-title" style="margin-bottom:14px">Create your free employer account</h3>
-          <div class="auth-form">
+        <div class="modal-body" data-view="intro">
+          <h3 class="auth-heading">Request an intro</h3>
+          <p class="auth-sub" id="iSub"></p>
+          <form class="auth-form" id="introForm">
+            <div class="auth-form" id="iAccount" style="margin:0">
           <div class="field-row">
             <div class="field"><label for="iName">Your name</label><input id="iName" type="text" autocomplete="name" required></div>
             <div class="field"><label for="iCompany">Company</label><input id="iCompany" type="text" autocomplete="organization" required></div>
@@ -415,30 +422,23 @@
             <div class="field"><label for="iEmail">Work email</label><input id="iEmail" type="email" placeholder="you@company.com" autocomplete="email" required></div>
             <div class="field"><label for="iPass">Create a password</label><input id="iPass" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
           </div>
-          </div>
-          <h3 class="card-title" style="margin-bottom:14px">About the role</h3>
+            </div>
+            <div class="field"><label for="iRole">Role you're hiring for</label><input id="iRole" type="text" placeholder="e.g. Senior data engineer" required></div>
+            <div class="field"><label for="iNote">Anything we should know? <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label><textarea id="iNote" rows="2" placeholder="Start date, contract or full-time, must-haves"></textarea></div>
+            <button class="btn btn-primary btn-block" type="submit" id="iSend"></button>
+          </form>
+          <p class="auth-note" id="iLogin">Already have an account? <a href="#" data-login>Log in</a></p>
+          <p class="auth-fineprint" id="iTerms">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
         </div>
-        <div class="field"><label for="iRole">Role you're hiring for</label><input id="iRole" type="text" placeholder="e.g. Senior data engineer" required></div>
-        <div class="field"><label for="iNote">Anything we should know? <span style="font-weight:500;color:var(--ink-3)">(optional)</span></label><textarea id="iNote" rows="3" placeholder="Start date, contract or full-time, must-haves"></textarea></div>
-      </form>
-    </div>
-    <div class="modal-foot" data-view="intro">
-      <div class="modal-actions pm-go"><button class="btn btn-primary" type="submit" form="introForm" id="iSend"></button>
-        <p class="pm-switch" id="iLogin">Already have an account? <button type="button" data-login>Log in</button></p>
-        <p class="pm-switch" id="iReply">We'll reply to <strong id="iReplyTo"></strong></p></div>
-      <p class="auth-fineprint" id="iTerms">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
-    </div>
 
-    <div class="modal-body" data-view="sent">
-      <div class="pm-cols">
-        <div>
-          <h3 class="card-title">Request sent</h3>
+        <div class="modal-body" data-view="sent">
+          <h3 class="auth-heading">Request sent</h3>
           <!-- COPY: confirm the one-business-day promise -->
           <p class="pm-text">We'll check with <span id="sentWho"></span> first, then email you at <strong id="sentEmail"></strong> within one business day.</p>
-        </div>
-        <div id="sentMore">
-          <h3 class="card-title">Similar people</h3>
-          <div class="prof-exp pm-similar" id="sentSimilar"></div>
+          <div id="sentMore" style="margin-top:26px">
+            <h3 class="card-title">Similar people</h3>
+            <div class="prof-exp pm-similar" id="sentSimilar"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -683,18 +683,16 @@ var PEOPLE = [
   function who(p) { return p.name ? p.name : 'this person'; }
   function view(v) {
     [].forEach.call(modal.querySelectorAll('[data-view]'), function (e) { e.hidden = e.dataset.view !== v; });
-    var expert = person.badge || 'Expert profile';
-    $('pmEyebrow').textContent = { gate: expert, profile: expert, login: 'Log in', intro: 'Request an intro', sent: 'Request an intro' }[v];
     if (v === 'gate') preview(person);
     if (v === 'intro') intro();
     if (v === 'sent') sent();
-    var body = modal.querySelector('.modal-body:not([hidden])'); body.scrollTop = 0;
+    var body = modal.querySelector('.modal-body:not([hidden])'); body.scrollTop = 0; modal.querySelector('.pm-split').scrollTop = 0;
     // the button that was just pressed is now hidden, so keep the keyboard inside the dialog
     if (modal.classList.contains('is-open')) { body.tabIndex = -1; body.style.outline = 'none'; body.focus({ preventScroll: true }); }
   }
-  // what anyone can see = what is already on the card. The locked part is named, never included.
+  // before sign-up the locked part is named, never included
   function preview(p) {
-    $('gatePreview').innerHTML = '<p class="pm-text" style="margin-top:0">' + esc(p.line) + '</p><div class="pm-recap"><div class="prof-meta"><span>' + p.years + ' years of experience</span></div><div style="margin-top:14px">' + chips(p) + '</div></div>';
+    $('gateTitle').textContent = p.name ? 'See ' + p.name + '\u2019s full profile' : 'See the full profile';
     var locked = p.name ? ['The full story', 'What ' + p.name + ' can help with', 'Work history'] : ['Why they could fit'];
     if (p.rate) locked.push('Confirmed hourly rate');
     $('gateLocked').innerHTML = locked.map(function (x) { return '<li>' + LOCK + '<span>' + esc(x) + '</span></li>'; }).join('');
@@ -705,8 +703,8 @@ var PEOPLE = [
     [].forEach.call($('iAccount').querySelectorAll('input'), function (i) { i.disabled = !isNew; });
     $('iRole').value = isNew ? '' : employer.role;
     $('iSend').textContent = isNew ? 'Sign up and send request →' : 'Send my request →';
-    $('iTerms').hidden = $('iLogin').hidden = !isNew; $('iReply').hidden = isNew;
-    $('iReplyTo').textContent = isNew ? '' : employer.email;
+    $('iTerms').hidden = $('iLogin').hidden = !isNew;
+    $('iSub').textContent = isNew ? 'Sign up free and we\u2019ll send your request in one go.' : 'We\u2019ll reply to ' + employer.email + '.';
   }
   // the password is never kept, not even in this prototype
   function signUp(x) {
@@ -721,7 +719,7 @@ var PEOPLE = [
     }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 3);
     $('sentSimilar').innerHTML = near.map(function (x) {
       return '<div class="prof-exp-row"><div><div class="prof-exp-role">' + esc(x.p.title) + '</div><div class="prof-exp-co">' + esc((x.p.name ? x.p.name + ' from ' : '') + where(x.p)) + '</div></div>' +
-        '<button class="ev-row-link" type="button" data-similar="' + x.p.id + '">See profile →</button></div>';
+        '<button class="ev-row-link tal-more" type="button" data-similar="' + x.p.id + '">See profile →</button></div>';
     }).join('');
     $('sentMore').hidden = !near.length;
   }
@@ -735,16 +733,15 @@ var PEOPLE = [
   }
   // built only once we know who is looking, so the preview never has the profile sitting behind it
   function profile(p) {
-    var h = '<h3 class="card-title">About</h3><p class="pm-text">' + esc(p.about || p.line) + '</p>' +
-      '<div class="prof-meta"><span>' + p.years + ' years of experience</span>' + (p.rate ? '<span class="dot-sep"></span><span>' + esc(p.rate) + ', rate confirmed</span>' : '') + '</div>' +
-      '<h3 class="card-title">Skills</h3><div style="margin-top:12px">' + chips(p) + '</div>';
+    $('pmFacts').innerHTML = '<div class="prof-meta"><span>' + p.years + ' years of experience</span></div>' + (p.rate ? '<div class="prof-meta"><span>' + esc(p.rate) + ', rate confirmed</span></div>' : '') + chips(p);
+    var h = '<h3 class="card-title">About</h3><p class="pm-text">' + esc(p.about || p.line) + '</p>';
     function list(title, items) { return '<h3 class="card-title">' + title + '</h3><ul class="prof-do">' + items.map(function (x) { return '<li>' + CHECK + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>'; }
     var more = '';
     if (p.why) more += list('Why they could fit', p.why);
     if (p.helps) more += list('What ' + esc(p.name) + ' can help with', p.helps);
     if (p.jobs) more += '<h3 class="card-title">Experience</h3><div class="prof-exp">' + p.jobs.map(function (j) { return '<div class="prof-exp-row"><div><div class="prof-exp-role">' + esc(j[0]) + '</div><div class="prof-exp-co">' + esc(j[1]) + '</div></div><div class="prof-exp-when">' + esc(j[2]) + '</div></div>'; }).join('') + '</div>';
-    if (!p.name) h += '<h3 class="card-title">Name and clear photo</h3><p class="pm-text">We share these once the person agrees to an intro.</p>';
-    $('pmProfile').innerHTML = '<div class="pm-cols"><div>' + h + '</div><div>' + more + '</div></div>';
+    if (!p.name) more += '<h3 class="card-title">Name and clear photo</h3><p class="pm-text">We share these once the person agrees to an intro.</p>';
+    $('pmProfile').innerHTML = h + more;
     $('pmIntro').disabled = !!asked[p.id]; $('pmIntro').textContent = asked[p.id] ? 'Intro requested' : 'Request intro →';
   }
   function go() {
@@ -754,7 +751,7 @@ var PEOPLE = [
   }
   function start(p, w) {
     person = p; want = w;
-    $('pmProfile').innerHTML = ''; $('iNote').value = '';
+    $('pmProfile').innerHTML = $('pmFacts').innerHTML = ''; $('iNote').value = '';
     fill(p); go();
   }
 
@@ -775,8 +772,8 @@ var PEOPLE = [
   $('sentSimilar').addEventListener('click', function (e) {
     var b = e.target.closest('[data-similar]'); if (b) start(byPerson[b.dataset.similar], 'profile');
   });
-  [].forEach.call(modal.querySelectorAll('[data-login]'), function (b) { b.addEventListener('click', function () { view('login'); $('lEmail').focus(); }); });
-  $('loginBack').addEventListener('click', go);
+  [].forEach.call(modal.querySelectorAll('[data-login]'), function (b) { b.addEventListener('click', function (e) { e.preventDefault(); view('login'); $('lEmail').focus(); }); });
+  $('loginBack').addEventListener('click', function (e) { e.preventDefault(); go(); });
   // sample account: a returning employer's name and company are already on file
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); $('lPass').value = '';
