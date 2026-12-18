@@ -113,6 +113,8 @@
 .tal-badge-sel svg { width: 14px; height: 14px; fill: currentColor; }
 /* Picked: the outline fills with ink, so done reads as done next to an unpicked
    outlined Select without adding a dark button to every card up front. */
+/* Sent: the request is out, so the button is spent. Same treatment as Browse Talent. */
+.tal-pick:disabled, #pmPick:disabled { opacity: .5; pointer-events: none; }
 .tal-pick[aria-pressed="true"] { background: var(--ink); color: var(--btn-fg); border-color: var(--ink); }
 
 /* Was an anonymised code (AP-014) styled as a code: uppercase, letter-spaced.
@@ -137,7 +139,7 @@
 .pm-nav svg { width: 22px; height: 22px; fill: currentColor; }
 .pm-nav-prev { left: 26px; }
 .pm-nav-next { right: 26px; }
-@media (max-width: 900px) {
+@media (max-width: 1080px) { /* below this the 920px modal has no room for arrows beside it */
   .pm-nav { top: auto; bottom: 18px; transform: none; width: 40px; height: 40px; }
   .pm-nav:hover { transform: none; }
   /* bottom right, beside "1 of 9", so they never cover Request intro on the left */
@@ -145,7 +147,7 @@
   .pm-nav-prev { left: auto; right: 70px; }
   .pm-nav-next { right: 22px; }
 }
-@media (max-width: 640px) { #pmPos { margin-right: 100px; } } /* docked modal: the arrows sit in its footer */
+@media (max-width: 1080px) { #pmPos { margin-right: 100px; } } /* docked modal: the arrows sit in its footer */
 
 /* Profile modal internals — layout only; type comes from .card-title and the
    shared card classes. */
@@ -180,7 +182,7 @@
 /* Below 900px a 290px rail would leave the cards unusably narrow, so it hides and
    the sticky bottom bar takes over. A rail cannot exist on a phone; the bar is the
    same information in the shape that fits. */
-@media (max-width: 900px) {
+@media (max-width: 1080px) { /* below this the 920px modal has no room for arrows beside it */
   .tal-layout { grid-template-columns: 1fr; }
 }
 
@@ -206,7 +208,7 @@
 /* Under 900px the rail is not a rail — it becomes a sheet over the bottom of the
    screen, opened by the sticky bar. Same element, not a second copy, so the list,
    the note and the agreement can never drift apart. */
-@media (max-width: 900px) {
+@media (max-width: 1080px) { /* below this the 920px modal has no room for arrows beside it */
   .tal-rail {
     display: block; position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 190;
     max-height: 82vh; overflow-y: auto;
@@ -505,6 +507,7 @@
 
       <div id="introDone" hidden>
         <div class="eyebrow">Request sent</div>
+        <p class="rail-empty" style="margin-top:8px" id="introDoneWho"></p>
         <p class="rail-empty" style="margin-top:8px">We will reply within one business day. We contact each person first and introduce you by email as soon as they agree.</p>
       </div>
     </aside>
@@ -725,6 +728,7 @@
     });
     window.setPicked = function (card, on) {
       var btn = card.querySelector('.tal-pick');
+      if (btn.disabled) return;   // intro already requested
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       btn.textContent = on ? 'Added' : 'Request intro';
       btn.classList.toggle('btn-primary', on);
@@ -746,9 +750,10 @@
       var done = document.getElementById('introDone');
       if (form) {
         var any = sel.length > 0;
-        if (!any) { form.hidden = true; done.hidden = true; }
+        if (!any) { form.hidden = true; }   // after sending, the confirmation stays up
         else if (done.hidden) { form.hidden = false; }
         else { window.resetRequest(); }   // selection changed after sending → ask again
+        empty.hidden = any || !done.hidden;
       }
       rail.innerHTML = '';
       pickedCards().forEach(function (card) {
@@ -782,6 +787,18 @@
   // picking someone new afterwards puts the form back, because a fresh selection is a
   // fresh request.
   function sendIntro() {
+    // The picked people become "Intro requested": their buttons are spent and they leave
+    // the selection, so picking someone else starts a fresh request.
+    var names = [];
+    [].forEach.call(document.querySelectorAll('#talGrid .tal-pick[aria-pressed="true"]'), function (b) {
+      var card = b.closest('.tal-card');
+      names.push(card.querySelector('.tal-card-ref').textContent.trim());
+      window.setPicked(card, false);
+      b.textContent = 'Intro requested'; b.disabled = true;
+    });
+    var who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+    document.getElementById('introDoneWho').textContent = 'You asked to meet ' + who + (/\.$/.test(who) ? '' : '.');
+    document.getElementById('railEmpty').hidden = true;
     document.getElementById('introForm').hidden = true;
     document.getElementById('introDone').hidden = false;
     return false;
@@ -866,7 +883,9 @@
     function syncPick() {
       var on = window.isPicked(cards[at]);
       var b = document.getElementById('pmPick');
-      b.textContent = on ? 'Added' : 'Request intro';
+      var sent = cards[at].querySelector('.tal-pick').disabled;
+      b.disabled = sent;
+      b.textContent = sent ? 'Intro requested' : on ? 'Added' : 'Request intro';
       b.classList.toggle('btn-primary', !on);
     }
 
