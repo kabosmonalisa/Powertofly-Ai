@@ -164,7 +164,11 @@
 .pm-sec { margin-top: 30px; }
 .pm-sec:first-of-type { margin-top: 0; }
 .pm-sec .agenda { max-width: none; margin-top: 4px; }
-.pm-sec .agenda-row { grid-template-columns: 120px 1fr; padding: 16px 0; }
+.pm-sec .agenda-row { grid-template-columns: 150px 1fr; padding: 16px 0; }
+.pm-co { font-size: 13.5px; color: var(--ink-3); margin: 3px 0 0; }
+.pm-sec .agenda-row .sc-bullets { margin-top: 12px; gap: 8px; }
+.pm-sec .agenda-row .sc-bullets li { font-size: 14.5px; }
+@media (max-width: 640px) { .pm-sec .agenda-row { grid-template-columns: 1fr; gap: 4px; } }
 .pm-note { font-size: 13px; color: var(--ink-3); margin-top: 10px; }
 @media (max-width: 640px) { .pm-facts { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .pm-top { gap: 16px; } .pm-photo { width: 104px; } .pm-top h2 { font-size: 24px; } }
@@ -655,6 +659,11 @@
         <ol class="agenda" id="pmRoles"></ol>
       </div>
 
+      <div class="pm-sec" id="pmEduSec">
+        <h3 class="card-title">Education</h3>
+        <p class="pm-text" id="pmEdu"></p>
+      </div>
+
       <div class="pm-sec">
         <h3 class="card-title">Skills and tools</h3>
         <div class="sc-titles" id="pmChips" style="margin-top:10px"></div>
@@ -938,6 +947,91 @@
         roles: [['2018 – 2024', 'Founder', 'Patchwork (acquired)', null], ['2014 – 2018', 'Software engineer', 'Kodex', 'Developer tools and IDE plugins.']] }
     };
 
+    // Experience in full: what we would pull from LinkedIn plus our interview. Each role has
+    // a one-line scope (d) and the results they told us about (hl). COPY: sample data.
+    var EXP = {
+      'Priya S.': { edu: 'MSc Computer Science, TU Delft · BSc Engineering, IIT Bombay', roles: [
+        { y: '2022 – now · 3 yrs', t: 'Senior AI product manager', co: 'Lumen Analytics · 400 people, Series C', d: null, hl: [
+          'Took the AI assistant from a 20-customer pilot to general availability across 1,200 accounts.',
+          'Designed the eval process: 600 test cases, a weekly scorecard, and a release gate the whole team uses.',
+          'Cut hallucinated answers from 9% to under 2% before launch, measured on real customer questions.' ] },
+        { y: '2019 – 2022 · 3 yrs', t: 'Product manager, search', co: 'Fieldstone · B2B commerce', d: 'Owned search and recommendations for a catalogue of 4M items.', hl: [
+          'Moved search from keyword to semantic retrieval; zero-result searches fell by 38%.',
+          'Ran 40+ A/B tests a year with a team of six engineers and one data scientist.' ] },
+        { y: '2016 – 2019 · 3 yrs', t: 'Associate product manager', co: 'Brightway', d: 'First PM on the data platform team.', hl: [
+          'Launched self-serve reporting used by 80% of customers within a year.' ] },
+        { y: '2014 – 2016 · 2 yrs', t: 'Software engineer', co: 'Infoloom', d: 'Back-end work on data ingestion pipelines.', hl: [] } ] },
+      'Malik Q.': { edu: 'MBA, Wharton · BS Electrical Engineering, Georgia Tech', roles: [
+        { y: '2021 – now · 4 yrs', t: 'Group product manager', co: 'Corvid Systems · AI infrastructure', d: null, hl: [
+          'Leads four PMs across three product lines with a combined $60M in revenue.',
+          'Ran the switch to a second model vendor, saving $2.1M a year with no drop in quality scores.',
+          'Built the cost model leadership now uses for every vendor decision.' ] },
+        { y: '2017 – 2021 · 4 yrs', t: 'Senior product manager', co: 'Atlas Cloud', d: 'Owned the GPU capacity product.', hl: [
+          'Took it from beta to general availability; it grew to 18% of cloud revenue.',
+          'Negotiated hardware supply plans with two chip vendors.' ] },
+        { y: '2013 – 2017 · 4 yrs', t: 'Product manager', co: 'Meridian', d: 'Billing and usage metering for an API platform.', hl: [
+          'Rebuilt usage billing, ending a $400K a year revenue leak.' ] } ] },
+      'Renata O.': { edu: 'BSc Computer Science, Universidade de São Paulo', roles: [
+        { y: '2021 – now · 4 yrs', t: 'AI product manager', co: 'Vamos · consumer app, 9M users', d: null, hl: [
+          'Rebuilt retrieval and ranking for Portuguese, Spanish and English in one index.',
+          'Halved empty-result searches and lifted search-to-order conversion by 14%.',
+          'Set up the first relevance-labelling program, with 3 vendors and a shared rubric.' ] },
+        { y: '2018 – 2021 · 3 yrs', t: 'Product manager', co: 'Pinha · marketplace', d: 'Owned marketplace search and discovery.', hl: [
+          'Grew the search team from two people to nine.',
+          'Launched typo-tolerant and accent-insensitive search across 4 countries.' ] },
+        { y: '2016 – 2018 · 2 yrs', t: 'Data analyst', co: 'Pinha', d: 'Search analytics and experiment reporting.', hl: [] } ] },
+      'Tobias N.': { edu: 'MSc Finance, London School of Economics · BSc Mathematics, University of Warwick', roles: [
+        { y: '2020 – now · 5 yrs', t: 'Principal product manager', co: 'Halden Bank · retail banking', d: null, hl: [
+          'Shipped 4 AI features through model risk review, each with full documentation and audit trail.',
+          'Built the human review queue now used for every credit model at the bank.',
+          'Passed two regulator reviews with no findings on AI features.' ] },
+        { y: '2015 – 2020 · 5 yrs', t: 'Senior product manager', co: 'Clearpay Group · payments', d: 'Fraud models and the review tooling around them.', hl: [
+          'Reduced fraud losses by 31% while cutting false declines by a fifth.',
+          'Wrote the model change process later adopted group-wide.' ] },
+        { y: '2011 – 2015 · 4 yrs', t: 'Business analyst', co: 'Ostrow Capital', d: 'Credit risk reporting.', hl: [] } ] },
+      'Ishaan R.': { edu: 'B.Tech Computer Science, IIIT Hyderabad', roles: [
+        { y: '2021 – now · 4 yrs', t: 'Product lead', co: 'Bazaarly · marketplace, Series B', d: null, hl: [
+          'Launched 3 AI products in 4 years; two are now the main revenue lines.',
+          'AI listing writer used by 70,000 sellers, cutting time to list by 60%.',
+          'Hired and leads a team of 2 PMs and 1 designer.' ] },
+        { y: '2018 – 2021 · 3 yrs', t: 'Product manager', co: 'Kirana One', d: 'Seller tools for small shops.', hl: [
+          'Launched seller tools used by 30,000 small shops.',
+          'Built the first credit-scoring pilot with a partner bank.' ] },
+        { y: '2016 – 2018 · 2 yrs', t: 'Founder', co: 'Chalk (closed)', d: 'Tutoring marketplace; learned what not to build.', hl: [] } ] },
+      'Noor H.': { edu: 'MSc Statistics, University of Toronto · BSc Physics, McGill University', roles: [
+        { y: '2022 – now · 3 yrs', t: 'Technical product manager', co: 'Northlake AI · ML platform', d: null, hl: [
+          'Built the internal eval platform used by 12 model teams.',
+          'Replaced manual model reviews with automated checks, shipping models 3× faster.',
+          'Defined the "ready to ship" bar now written into every launch checklist.' ] },
+        { y: '2018 – 2022 · 4 yrs', t: 'Data engineer', co: 'Maple Health', d: 'Pipelines behind patient-risk models.', hl: [
+          'Moved model training to a feature store, cutting data prep from weeks to days.' ] },
+        { y: '2017 – 2018 · 1 yr', t: 'Research assistant', co: 'University of Toronto', d: 'Statistical methods for clinical trials.', hl: [] } ] },
+      'Adaeze K.': { edu: 'MPH, University of Lagos · MBBS, University of Nigeria', roles: [
+        { y: '2020 – now · 5 yrs', t: 'Director of product', co: 'CareLoop · clinical software', d: null, hl: [
+          'Leads 3 product teams building clinical decision tools used in 60 hospitals.',
+          'Set up the clinical safety review every AI feature passes before release.',
+          'Launched a triage assistant that cut average wait-to-assessment by 22 minutes.' ] },
+        { y: '2016 – 2020 · 4 yrs', t: 'Senior product manager', co: 'Medivue', d: 'Clinical workflow software across 40 hospitals.', hl: [
+          'Brought doctors and nurses into every discovery cycle; adoption doubled.' ] },
+        { y: '2013 – 2016 · 3 yrs', t: 'Product analyst', co: 'Helix Labs', d: 'Lab data and reporting.', hl: [] },
+        { y: '2010 – 2013 · 3 yrs', t: 'Physician', co: 'Lagos University Teaching Hospital', d: 'Internal medicine.', hl: [] } ] },
+      'Linh P.': { edu: 'BA Business Administration, RMIT Vietnam', roles: [
+        { y: '2021 – now · 4 yrs', t: 'Product operations lead', co: 'Tessera Data · data labelling', d: null, hl: [
+          'Runs a team of 40 annotators across 3 time zones.',
+          'Raised label accuracy from 91% to 98% with a two-step review and clear guidelines.',
+          'Delivered 2M labelled items for 3 model launches, on time.' ] },
+        { y: '2019 – 2021 · 2 yrs', t: 'Operations manager', co: 'Grabline', d: 'Content moderation for two markets.', hl: [
+          'Cut review backlog from 5 days to same-day.' ] },
+        { y: '2017 – 2019 · 2 yrs', t: 'Operations analyst', co: 'Grabline', d: 'Quality reporting and staffing plans.', hl: [] } ] },
+      'Tomasz W.': { edu: 'MSc Computer Science, Warsaw University of Technology', roles: [
+        { y: '2018 – 2024 · 6 yrs', t: 'Founder and CEO', co: 'Patchwork · AI developer tooling, acquired 2024', d: null, hl: [
+          'Grew the product to 40,000 developers and 300 paying teams.',
+          'Built a team of 14 and sold the company to a larger developer platform.' ] },
+        { y: '2014 – 2018 · 4 yrs', t: 'Software engineer', co: 'Kodex', d: 'Developer tools and IDE plugins.', hl: [
+          'Led the plugin that became the company\'s most-installed product.' ] },
+        { y: '2012 – 2014 · 2 yrs', t: 'Junior developer', co: 'Softline', d: 'Web applications for banking clients.', hl: [] } ] }
+    };
+
     function field(card, cls) { var e = card.querySelector(cls); return e ? e.textContent.trim() : ''; }
 
     function fill(i) {
@@ -966,16 +1060,24 @@
         'We have reviewed ' + first + '\'s profile but have not interviewed them yet. We will talk with them before any introduction.';
       document.getElementById('pmNotesBy').textContent = P.notes && lvl > 1 ? 'Notes from the PowerToFly talent team' : '';
       var ol = document.getElementById('pmRoles'); ol.innerHTML = '';
-      P.roles.forEach(function (ro, k) {
+      var X = EXP[name] || { roles: [], edu: '' };
+      var CK = '<span class="sc-ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>';
+      X.roles.forEach(function (ro, k) {
         var li = document.createElement('li'); li.className = 'agenda-row';
-        li.innerHTML = '<div class="agenda-time"></div><div><h4 class="agenda-title"></h4><p class="agenda-desc"></p></div>';
-        li.querySelector('.agenda-time').textContent = ro[0];
-        li.querySelector('.agenda-title').textContent = ro[1] + ' · ' + ro[2];
-        // the most recent role carries the card's own summary, so nothing is lost
-        var d = ro[3] || (k === 0 ? parts.join(' ') : '');
+        li.innerHTML = '<div class="agenda-time"></div><div><h4 class="agenda-title"></h4><p class="pm-co"></p><p class="agenda-desc"></p><ul class="sc-bullets"></ul></div>';
+        li.querySelector('.agenda-time').textContent = ro.y;
+        li.querySelector('.agenda-title').textContent = ro.t;
+        li.querySelector('.pm-co').textContent = ro.co;
+        // the current role carries the card's own summary, so nothing is lost
+        var d = ro.d || (k === 0 ? parts.join(' ') : '');
         if (d) li.querySelector('.agenda-desc').textContent = d; else li.querySelector('.agenda-desc').remove();
+        var ul = li.querySelector('.sc-bullets');
+        if (!ro.hl.length) ul.remove();
+        ro.hl.forEach(function (h) { var b = document.createElement('li'); b.innerHTML = CK + '<span></span>'; b.lastChild.textContent = h; ul.appendChild(b); });
         ol.appendChild(li);
       });
+      document.getElementById('pmEdu').textContent = X.edu || '';
+      document.getElementById('pmEduSec').hidden = !X.edu;
       document.getElementById('pmCerts').textContent = P.certs ? 'Certified: ' + P.certs : '';
       document.getElementById('pmCerts').hidden = !P.certs;
       document.getElementById('pmWhy').textContent = WHY[name] || '';
