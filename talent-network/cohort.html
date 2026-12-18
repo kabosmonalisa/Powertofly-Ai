@@ -155,6 +155,18 @@
 .pm-photo { width: 168px; flex-shrink: 0; aspect-ratio: 5 / 4; border-radius: var(--r-xl); background-size: cover; background-position: center 22%; background-color: var(--surface-2); }
 .pm-top h2 { font-family: 'Inter Tight', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink); margin-top: 6px; }
 .pm-text { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
+.pm-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; }
+/* Four quick facts a client checks before anything else. */
+.pm-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; margin-bottom: 30px; }
+.pm-fact { background: var(--bg); padding: 14px 16px; }
+.pm-fact-k { font-size: 12px; color: var(--ink-3); }
+.pm-fact-v { font-size: 14.5px; font-weight: 600; color: var(--ink); margin-top: 4px; line-height: 1.35; }
+.pm-sec { margin-top: 30px; }
+.pm-sec:first-of-type { margin-top: 0; }
+.pm-sec .agenda { max-width: none; margin-top: 4px; }
+.pm-sec .agenda-row { grid-template-columns: 120px 1fr; padding: 16px 0; }
+.pm-note { font-size: 13px; color: var(--ink-3); margin-top: 10px; }
+@media (max-width: 640px) { .pm-facts { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .pm-top { gap: 16px; } .pm-photo { width: 104px; } .pm-top h2 { font-size: 24px; } }
 
 
@@ -606,25 +618,53 @@
           <p class="cohort-meta" id="pmRole" style="margin-top:6px">Role</p>
           <div class="tal-card-meta" id="pmMeta" style="border:0;padding:0;margin-top:12px"></div>
           <div id="pmTrust" style="margin-top:12px"></div>
+          <div class="pm-links">
+            <a class="ev-row-link" id="pmLinkedIn" href="#" target="_blank" rel="noopener">LinkedIn profile ↗</a>
+            <a class="ev-row-link" id="pmCv" href="#">Download résumé</a>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="modal-body">
-      <h3 class="card-title">What they have done</h3>
-      <p class="pm-text" id="pmWork"></p>
+      <!-- The private list is for a client who already works with us, so this is the full
+           profile, not a teaser. Everything here comes from data we already hold: their
+           LinkedIn (roles, languages), their sign-up (availability, rate) and our own
+           interview notes. COPY: all sample data; confirm with Julia's real profiles. -->
+      <div class="pm-facts">
+        <div class="pm-fact"><div class="pm-fact-k">Can start</div><div class="pm-fact-v" id="pmStart"></div></div>
+        <div class="pm-fact"><div class="pm-fact-k">Hours</div><div class="pm-fact-v" id="pmHours"></div></div>
+        <div class="pm-fact"><div class="pm-fact-k">Time zone</div><div class="pm-fact-v" id="pmTz"></div></div>
+        <div class="pm-fact"><div class="pm-fact-k">Languages</div><div class="pm-fact-v" id="pmLang"></div></div>
+      </div>
 
-      <h3 class="card-title" style="margin-top:26px">Away from work</h3>
-      <p class="pm-text" id="pmPersonal"></p>
+      <div class="pm-sec">
+        <h3 class="card-title">Why we picked them for you</h3>
+        <!-- COPY: confirm — one line per person from the team who built the cohort. -->
+        <p class="pm-text" id="pmWhy"></p>
+      </div>
 
-      <h3 class="card-title" style="margin-top:26px">Why we picked them for you</h3>
-      <!-- COPY: confirm — one line per person from the team who built the cohort.
-           Placeholder until Mara writes them; it is the only thing on the page that
-           shows the cohort was curated rather than filtered. -->
-      <p class="pm-text" id="pmWhy"></p>
+      <div class="pm-sec">
+        <h3 class="card-title">From our interview</h3>
+        <p class="pm-text" id="pmNotes"></p>
+        <p class="pm-note" id="pmNotesBy"></p>
+      </div>
 
-      <h3 class="card-title" style="margin-top:26px">Strengths</h3>
-      <div class="sc-titles" id="pmChips"></div>
+      <div class="pm-sec">
+        <h3 class="card-title">Experience</h3>
+        <ol class="agenda" id="pmRoles"></ol>
+      </div>
+
+      <div class="pm-sec">
+        <h3 class="card-title">Skills and tools</h3>
+        <div class="sc-titles" id="pmChips" style="margin-top:10px"></div>
+        <p class="pm-note" id="pmCerts"></p>
+      </div>
+
+      <div class="pm-sec">
+        <h3 class="card-title">Away from work</h3>
+        <p class="pm-text" id="pmPersonal"></p>
+      </div>
     </div>
 
     <div class="modal-foot">
@@ -851,10 +891,51 @@
       'Renata O.': 'You said search quality in your non-English markets is where things break down. Renata\'s already solved exactly that, and cut empty results in half doing it.',
       'Tobias N.': 'You said whoever owns this needs to survive an audit, not just a demo. Tobias has built the documentation and review process regulators actually sign off on.',
       'Ishaan R.': 'You need a first hire who can start something with no existing process around it. That is the only kind of work he has done.',
-      'Noor H.':   'Your team evaluates models by hand today. He builds the tooling that replaces that.',
+      'Noor H.':   'Your team evaluates models by hand today. She builds the tooling that replaces that.',
       'Adaeze K.': 'You wanted someone who has led a group, not just a product, in a domain where mistakes are expensive.',
       'Linh P.':   'The data-quality work behind your model is the part nobody wants to own. She has run it at scale.',
-      'Tomasz W.': 'She has sat on both sides of the buy-or-build conversation you are having, and has no stake in either answer.'
+      'Tomasz W.': 'He has sat on both sides of the buy-or-build conversation you are having, and has no stake in either answer.'
+    };
+
+    // COPY: all sample data until Julia sends real profiles. Company names are fine here:
+    // this list is private to a signed-in client (Milena, 2026-12-17).
+    var PROFILE = {
+      'Priya S.': { full: 'Priya Sharma', start: 'In 2 weeks', hours: '40 / week', tz: 'CET (Amsterdam)', lang: 'English, Hindi, Dutch',
+        tools: ['Claude', 'LangSmith', 'Amplitude', 'SQL'], certs: 'Claude certified',
+        notes: 'Clear, calm and specific. She walked us through the eval set she built, case by case, and was honest about the two launches it held back. Wants a team that ships, not one that demos.',
+        roles: [['2022 – now', 'Senior AI product manager', 'Lumen Analytics', null], ['2019 – 2022', 'Product manager', 'Fieldstone', 'Owned search and recommendations for a B2B catalogue of 4M items.'], ['2016 – 2019', 'Associate product manager', 'Brightway', 'First PM hire on the data platform team.']] },
+      'Malik Q.': { full: 'Malik Qureshi', start: 'In 1 month', hours: '40 / week', tz: 'ET (New York)', lang: 'English, Urdu',
+        tools: ['OpenAI', 'Claude', 'Snowflake', 'Looker'], certs: '',
+        notes: 'Thinks in costs and trade-offs and shows his working. He shared the vendor scorecard he used, with names removed. Prefers a seat close to engineering leadership.',
+        roles: [['2021 – now', 'Group product manager', 'Corvid Systems', null], ['2017 – 2021', 'Senior product manager', 'Atlas Cloud', 'Led the GPU capacity product from beta to general availability.'], ['2013 – 2017', 'Product manager', 'Meridian', 'Billing and usage metering.']] },
+      'Renata O.': { full: 'Renata Oliveira', start: 'Now', hours: '20 / week', tz: 'BRT (São Paulo)', lang: 'Portuguese, Spanish, English',
+        tools: ['Elasticsearch', 'Vertex AI', 'Mixpanel'], certs: 'Claude certified',
+        notes: 'Very strong on search quality and how to measure it in more than one language. Fractional suits her; she already works with one other client two days a week.',
+        roles: [['2021 – now', 'AI product manager', 'Vamos', null], ['2018 – 2021', 'Product manager', 'Pinha', 'Grew the marketplace search team from two people to nine.']] },
+      'Tobias N.': { full: 'Tobias Novak', start: 'In 3 weeks', hours: 'Project, 3 months', tz: 'GMT (London)', lang: 'English, German',
+        tools: ['Model risk frameworks', 'Databricks', 'Jira'], certs: 'IAPP AI governance (AIGP)',
+        notes: 'Has sat across the table from regulators and knows what they ask for. Precise and very well prepared. We have worked with him on two client projects since 2023.',
+        roles: [['2020 – now', 'Principal product manager', 'Halden Bank', null], ['2015 – 2020', 'Senior product manager', 'Clearpay Group', 'Fraud models and the review tooling around them.'], ['2011 – 2015', 'Business analyst', 'Ostrow Capital', 'Credit risk reporting.']] },
+      'Ishaan R.': { full: 'Ishaan Rao', start: 'In 2 weeks', hours: '40 / week', tz: 'IST (Bengaluru)', lang: 'English, Hindi, Kannada',
+        tools: ['Claude', 'Figma', 'Retool', 'Python'], certs: '',
+        notes: 'Energetic and hands-on; he prototypes before he writes a spec. Happiest as the first product hire, less so in a large process-heavy team.',
+        roles: [['2021 – now', 'Product lead', 'Bazaarly', null], ['2018 – 2021', 'Product manager', 'Kirana One', 'Launched seller tools used by 30,000 small shops.']] },
+      'Noor H.': { full: 'Noor Hansen', start: 'In 1 month', hours: '24 / week', tz: 'ET (Toronto)', lang: 'English, French',
+        tools: ['MLflow', 'Weights & Biases', 'Python', 'dbt'], certs: 'Claude certified',
+        notes: 'Deeply technical for a PM and good at explaining it. She showed us the dashboard her team uses to decide when a model is ready to ship.',
+        roles: [['2022 – now', 'Technical product manager', 'Northlake AI', null], ['2018 – 2022', 'Data engineer', 'Maple Health', 'Built the pipelines behind patient-risk models.']] },
+      'Adaeze K.': { full: 'Adaeze Kalu', start: 'In 6 weeks', hours: '40 / week', tz: 'WAT (Lagos)', lang: 'English, Igbo',
+        tools: ['FHIR', 'Claude', 'Tableau'], certs: 'Certified product manager (AIPMM)',
+        notes: 'A natural leader who brings clinicians into product decisions early. We have known her since 2019 and placed her once before; the client still asks for her.',
+        roles: [['2020 – now', 'Director of product', 'CareLoop', null], ['2016 – 2020', 'Senior product manager', 'Medivue', 'Clinical workflow software across 40 hospitals.'], ['2013 – 2016', 'Product analyst', 'Helix Labs', 'Lab data and reporting.']] },
+      'Linh P.': { full: 'Linh Pham', start: 'Now', hours: 'Project, 6 months', tz: 'ICT (Ho Chi Minh City)', lang: 'Vietnamese, English',
+        tools: ['Label Studio', 'Scale AI', 'Google Sheets', 'SQL'], certs: '',
+        notes: 'Organised and calm under volume. She runs a team of 40 annotators across three time zones and has the quality numbers to show for it.',
+        roles: [['2021 – now', 'Product operations lead', 'Tessera Data', null], ['2019 – 2021', 'Operations manager', 'Grabline', 'Ran content moderation operations for two markets.']] },
+      'Tomasz W.': { full: 'Tomasz Wójcik', start: 'In 2 weeks', hours: '16 / week', tz: 'CET (Warsaw)', lang: 'Polish, English',
+        tools: ['Claude', 'GitHub', 'VS Code', 'TypeScript'], certs: '',
+        notes: '',
+        roles: [['2018 – 2024', 'Founder', 'Patchwork (acquired)', null], ['2014 – 2018', 'Software engineer', 'Kodex', 'Developer tools and IDE plugins.']] }
     };
 
     function field(card, cls) { var e = card.querySelector(cls); return e ? e.textContent.trim() : ''; }
@@ -871,12 +952,40 @@
       document.getElementById('pmName').textContent = name;
       document.getElementById('pmRole').textContent = field(c, '.tal-card-name') + ' · ' + field(c, '.tal-card-role');
       document.getElementById('pmAvail').textContent = ({fulltime:'Full-time', fractional:'Fractional', project:'Project-based'})[c.dataset.avail] || '';
-      document.getElementById('pmWork').textContent = parts.join(' ');
+      var P = PROFILE[name] || { roles: [], tools: [] };
+      var first = name.split(' ')[0];
+      document.getElementById('pmName').textContent = P.full || name;
+      document.getElementById('pmStart').textContent = P.start || '—';
+      document.getElementById('pmHours').textContent = P.hours || '—';
+      document.getElementById('pmTz').textContent = P.tz || '—';
+      document.getElementById('pmLang').textContent = P.lang || '—';
       document.getElementById('pmPersonal').textContent = personal || '—';
+      // Interview notes only exist from level 2 up; level 1 says so plainly.
+      var lvl = +(c.querySelector('.tal-card-trust').dataset.trust || 1);
+      document.getElementById('pmNotes').textContent = P.notes && lvl > 1 ? P.notes :
+        'We have reviewed ' + first + '\'s profile but have not interviewed them yet. We will talk with them before any introduction.';
+      document.getElementById('pmNotesBy').textContent = P.notes && lvl > 1 ? 'Notes from the PowerToFly talent team' : '';
+      var ol = document.getElementById('pmRoles'); ol.innerHTML = '';
+      P.roles.forEach(function (ro, k) {
+        var li = document.createElement('li'); li.className = 'agenda-row';
+        li.innerHTML = '<div class="agenda-time"></div><div><h4 class="agenda-title"></h4><p class="agenda-desc"></p></div>';
+        li.querySelector('.agenda-time').textContent = ro[0];
+        li.querySelector('.agenda-title').textContent = ro[1] + ' · ' + ro[2];
+        // the most recent role carries the card's own summary, so nothing is lost
+        var d = ro[3] || (k === 0 ? parts.join(' ') : '');
+        if (d) li.querySelector('.agenda-desc').textContent = d; else li.querySelector('.agenda-desc').remove();
+        ol.appendChild(li);
+      });
+      document.getElementById('pmCerts').textContent = P.certs ? 'Certified: ' + P.certs : '';
+      document.getElementById('pmCerts').hidden = !P.certs;
       document.getElementById('pmWhy').textContent = WHY[name] || '';
       document.getElementById('pmMeta').innerHTML = c.querySelector('.tal-card-meta').innerHTML;
       document.getElementById('pmTrust').innerHTML = c.querySelector('.tal-card-trust').innerHTML;
       document.getElementById('pmChips').innerHTML = c.querySelector('.sc-titles').innerHTML;
+      (P.tools || []).forEach(function (t) {
+        var sp = document.createElement('span'); sp.className = 'sc-title-chip'; sp.textContent = t;
+        document.getElementById('pmChips').appendChild(sp);
+      });
       document.getElementById('pmPos').textContent = (i + 1) + ' of ' + cards.length;
       syncPick();
     }
