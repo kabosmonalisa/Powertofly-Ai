@@ -157,7 +157,10 @@
 .pm-text { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
 .pm-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; }
 /* Four quick facts a client checks before anything else. */
-.pm-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; margin-bottom: 30px; }
+.pm-name-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 4px; margin-top: 6px; }
+.pm-name-row h2 { margin-top: 0; }
+#pmMeta .tal-rate { display: none; } /* rate lives in the facts row now */
+.pm-facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; margin-bottom: 30px; }
 .pm-fact { background: var(--bg); padding: 14px 16px; }
 .pm-fact-k { font-size: 12px; color: var(--ink-3); }
 .pm-fact-v { font-size: 14.5px; font-weight: 600; color: var(--ink); margin-top: 4px; line-height: 1.35; }
@@ -170,7 +173,7 @@
 .pm-sec .agenda-row .sc-bullets li { font-size: 14.5px; }
 @media (max-width: 640px) { .pm-sec .agenda-row { grid-template-columns: 1fr; gap: 4px; } }
 .pm-note { font-size: 13px; color: var(--ink-3); margin-top: 10px; }
-@media (max-width: 640px) { .pm-facts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .pm-facts { grid-template-columns: 1fr 1fr; } .pm-fact:last-child { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .pm-top { gap: 16px; } .pm-photo { width: 104px; } .pm-top h2 { font-size: 24px; } }
 
 
@@ -221,6 +224,7 @@
 .rail-field label { font-size: 13px; }
 .rail-field textarea { font-size: 13.5px; }
 .rail-agree { font-size: 12px; line-height: 1.45; margin: 12px 0 14px; }
+.rail-agree + .rail-agree { margin-top: -4px; }
 /* Under 900px the rail is not a rail — it becomes a sheet over the bottom of the
    screen, opened by the sticky bar. Same element, not a second copy, so the list,
    the note and the agreement can never drift apart. */
@@ -283,7 +287,7 @@
       <!-- No access code — Dina, 8 Sep. The private link IS the credential; the work
            email only confirms who is looking, so we know who saw the cohort. Asking
            people to copy a code out of an email was friction with no security gain. -->
-      <p>Enter your work email to unlock the cohort we curated for you.</p>
+      <p>Your cohort is ready. Enter your work email to take a look.</p><!-- COPY: Mara, 2026-12-21 -->
     </div>
     <div class="auth-card" style="margin:0 auto">
     <form class="auth-form" onsubmit="return openCohort()">
@@ -293,9 +297,10 @@
         <!-- Error state from the copy handoff. Every email opens the cohort in this
              prototype (there is no invite list to check against), so the state is here
              but not triggered by a guessed rule. Add ?error=1 to the URL to review it. -->
-        <div class="field-msg" id="gateError">Use the email your invitation was sent to. Can’t find it? <a href="mailto:hi@powertofly.com">Contact us</a></div>
+        <div class="field-msg" id="gateError">Please use your work email.</div><!-- COPY: confirm error line with Mara -->
       </div>
       <button class="btn btn-primary btn-block" type="submit">Unlock my cohort →</button>
+      <p class="auth-note">Need help? <a href="mailto:hi@powertofly.com">Contact us</a></p>
     </form>
     </div>
   </div>
@@ -326,7 +331,7 @@
         <!-- Decided in the anonymity thread: this promise belongs on the curated
              list, never on the public page. Names and photos are here because
              these nine agreed to be shown; the introduction is still their call. -->
-        <p class="cohort-meta">Everyone here is available now and has agreed to be shown to you by name. We confirm with each person before we make an introduction.</p>
+        <p class="cohort-meta">Everyone here is open to new work and has agreed to be shown to you. We’ll reach out to each candidate before we introduce you.</p>
       </div>
     </div>
 
@@ -517,14 +522,16 @@
         </div>
         <!-- COPY: confirm with Mara; Milena to supply the real terms and fees. Same promise as the
              Browse Talent sign-up: it still holds after the introduction (Milena, 2026-12-17). -->
-        <label class="check-row agree-row rail-agree"><input type="checkbox" class="check-box" id="agreeIntro" onchange="document.getElementById('introBtn').disabled=!this.checked"><span>I agree to the <a href="#">Terms</a>, and to contact and hire anyone I find here through PowerToFly.</span></label>
+        <label class="check-row agree-row rail-agree"><input type="checkbox" class="check-box" id="agreeIntro" onchange="syncAgree()"><span>I agree to the <a href="#">Terms</a>.</span></label>
+        <!-- "reach out to" stays: the full profile shows each person's full name and LinkedIn (Mara, 2026-12-21) -->
+        <label class="check-row agree-row rail-agree"><input type="checkbox" class="check-box" id="agreeHire" onchange="syncAgree()"><span>If I reach out to or hire anyone from this cohort, I’ll do it through PowerToFly.</span></label>
         <button class="btn btn-primary btn-block" id="introBtn" type="submit" disabled>Submit intro request →</button>
       </form>
 
       <div id="introDone" hidden>
         <div class="eyebrow">Request sent</div>
         <p class="rail-empty" style="margin-top:8px" id="introDoneWho"></p>
-        <p class="rail-empty" style="margin-top:8px">We will reply within one business day. We contact each person first and introduce you by email as soon as they agree.</p>
+        <p class="rail-empty" style="margin-top:8px">We’ll introduce you via email in the next couple of days.</p>
       </div>
     </aside>
     </div>
@@ -541,7 +548,6 @@
 <section class="section" id="needs">
   <div class="section-narrow">
     <div class="section-head">
-      <div class="eyebrow">No match in this batch?</div>
       <h2>Didn’t find who you were <em class="italic-plain">looking for?</em></h2>
       <p>Give us more detail about what you’re looking for, and we’ll build the next batch around it.</p>
     </div>
@@ -553,7 +559,7 @@
            reads as though nobody was listening. Engagement and timeline stay editable
            because those are the parts that genuinely move. -->
       <div class="q-group">
-        <div class="q-label">What we built this batch from</div>
+        <div class="q-label">Your brief for this batch</div>
         <p class="tal-count" style="white-space:normal">AI product manager · platform team · full-time · starting this quarter<!-- COPY: per cohort --></p>
       </div>
       <div class="field">
@@ -562,11 +568,11 @@
       </div>
       <div class="field-row">
         <div class="field">
-          <label>Engagement <span style="font-weight:500;color:var(--ink-3)">(if it has changed)</span></label>
+          <label>Type of hire <span style="font-weight:500;color:var(--ink-3)">(if it’s changed)</span></label>
           <select><option value="" selected>Same as above</option><option>Full-time hire</option><option>Fractional</option><option>Project or contract</option><option>Still deciding</option></select>
         </div>
         <div class="field">
-          <label>Timeline <span style="font-weight:500;color:var(--ink-3)">(if it has changed)</span></label>
+          <label>Timeline <span style="font-weight:500;color:var(--ink-3)">(if it’s changed)</span></label>
           <select><option value="" selected>Same as above</option><option>This month</option><option>Next quarter</option><option>Exploring for later</option></select>
         </div>
       </div>
@@ -578,7 +584,7 @@
       <div class="section-head">
         <div class="eyebrow">Request received</div>
         <h2>We’re on it.</h2>
-        <p>We’ll be in touch shortly. You can expect your next batch to be ready in about a week.</p>
+        <p>We’ll let you know as soon as your next batch is ready.</p>
       </div>
     </div>
   </div>
@@ -589,7 +595,7 @@
   <div class="section-cta-inner">
     <span class="eyebrow">Got questions?</span>
     <h2>We’ll talk you through it.</h2>
-    <p>Set up a call with the team who hand-selected this cohort. They’ll walk you through anything, including the parts we’ve kept hidden.</p>
+    <p>Set up a call with the team who hand-selected this cohort. They’ll walk you through the candidates in this cohort.</p>
     <a href="../book/index.html" class="btn btn-cta">Book a call →</a>
   </div>
 </section>
@@ -618,10 +624,9 @@
         <div class="pm-photo" id="pmPhoto"></div>
         <div>
           <div class="eyebrow" id="pmAvail">Full-time</div>
-          <h2 id="pmName">Name</h2>
+          <div class="pm-name-row"><h2 id="pmName">Name</h2><div id="pmTrust"></div></div>
           <p class="cohort-meta" id="pmRole" style="margin-top:6px">Role</p>
           <div class="tal-card-meta" id="pmMeta" style="border:0;padding:0;margin-top:12px"></div>
-          <div id="pmTrust" style="margin-top:12px"></div>
           <div class="pm-links">
             <a class="ev-row-link" id="pmLinkedIn" href="#" target="_blank" rel="noopener">LinkedIn profile ↗</a>
             <a class="ev-row-link" id="pmCv" href="#">Download résumé</a>
@@ -638,6 +643,7 @@
       <div class="pm-facts">
         <div class="pm-fact"><div class="pm-fact-k">Can start</div><div class="pm-fact-v" id="pmStart"></div></div>
         <div class="pm-fact"><div class="pm-fact-k">Hours</div><div class="pm-fact-v" id="pmHours"></div></div>
+        <div class="pm-fact"><div class="pm-fact-k">Rate</div><div class="pm-fact-v" id="pmRate"></div></div>
         <div class="pm-fact"><div class="pm-fact-k">Time zone</div><div class="pm-fact-v" id="pmTz"></div></div>
         <div class="pm-fact"><div class="pm-fact-k">Languages</div><div class="pm-fact-v" id="pmLang"></div></div>
       </div>
@@ -649,7 +655,7 @@
       </div>
 
       <div class="pm-sec">
-        <h3 class="card-title">From our interview</h3>
+        <h3 class="card-title">Our notes</h3>
         <p class="pm-text" id="pmNotes"></p>
         <p class="pm-note" id="pmNotesBy"></p>
       </div>
@@ -835,6 +841,11 @@
   // The ask lives in the rail. Sending swaps the form for the confirmation in place;
   // picking someone new afterwards puts the form back, because a fresh selection is a
   // fresh request.
+  // Both boxes must be ticked before the request can go.
+  function syncAgree() {
+    document.getElementById('introBtn').disabled =
+      !(document.getElementById('agreeIntro').checked && document.getElementById('agreeHire').checked);
+  }
   function sendIntro() {
     // The picked people become "Intro requested": their buttons are spent and they leave
     // the selection, so picking someone else starts a fresh request.
@@ -855,8 +866,8 @@
   window.resetRequest = function () {
     document.getElementById('introForm').hidden = false;
     document.getElementById('introDone').hidden = true;
-    var agree = document.getElementById('agreeIntro');
-    if (agree) { agree.checked = false; document.getElementById('introBtn').disabled = true; }
+    ['agreeIntro', 'agreeHire'].forEach(function (id) { var a = document.getElementById(id); if (a) a.checked = false; });
+    document.getElementById('introBtn').disabled = true;
   }
   function sendNeeds() {
     document.getElementById('needsForm').hidden = true;
@@ -941,7 +952,7 @@
         tools: ['Label Studio', 'Scale AI', 'Google Sheets', 'SQL'], certs: '',
         notes: 'Organised and calm under volume. She runs a team of 40 annotators across three time zones and has the quality numbers to show for it.',
         roles: [['2021 – now', 'Product operations lead', 'Tessera Data', null], ['2019 – 2021', 'Operations manager', 'Grabline', 'Ran content moderation operations for two markets.']] },
-      'Tomasz W.': { full: 'Tomasz Wójcik', start: 'In 2 weeks', hours: '16 / week', tz: 'CET (Warsaw)', lang: 'Polish, English',
+      'Tomasz W.': { obj: 'him', full: 'Tomasz Wójcik', start: 'In 2 weeks', hours: '16 / week', tz: 'CET (Warsaw)', lang: 'Polish, English',
         tools: ['Claude', 'GitHub', 'VS Code', 'TypeScript'], certs: '',
         notes: '',
         roles: [['2018 – 2024', 'Founder', 'Patchwork (acquired)', null], ['2014 – 2018', 'Software engineer', 'Kodex', 'Developer tools and IDE plugins.']] }
@@ -1052,12 +1063,13 @@
       document.getElementById('pmStart').textContent = P.start || '—';
       document.getElementById('pmHours').textContent = P.hours || '—';
       document.getElementById('pmTz').textContent = P.tz || '—';
+      document.getElementById('pmRate').textContent = field(c, '.tal-rate') || '—';
       document.getElementById('pmLang').textContent = P.lang || '—';
       document.getElementById('pmPersonal').textContent = personal || '—';
       // Interview notes only exist from level 2 up; level 1 says so plainly.
       var lvl = +(c.querySelector('.tal-card-trust').dataset.trust || 1);
       document.getElementById('pmNotes').textContent = P.notes && lvl > 1 ? P.notes :
-        'We have reviewed ' + first + '\'s profile but have not interviewed them yet. We will talk with them before any introduction.';
+        'We’ve reviewed ' + first + '’s profile but haven’t interviewed ' + (P.obj || 'them') + ' yet. We’ll talk with ' + (P.obj || 'them') + ' before any introduction.';
       document.getElementById('pmNotesBy').textContent = P.notes && lvl > 1 ? 'Notes from the PowerToFly talent team' : '';
       var ol = document.getElementById('pmRoles'); ol.innerHTML = '';
       var X = EXP[name] || { roles: [], edu: '' };
